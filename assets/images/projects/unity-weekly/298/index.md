@@ -59,6 +59,14 @@ Netcode for Entities 1.x向けのサンプルは、別の[`netcode/1-x-sample`�
 Unity 6.5で追加されたLifecycle APIと`[AutoStaticsCleanup]`を取り上げた3本の記事です。
 コードのロードやPlayモード切り替えを扱う8つのアトリビュートと従来のAPIとの対応や呼び出し順、Domain Reloadを無効にしたときも`[AutoStaticsCleanup]`で`static`フィールドをリセットする方法、`.globalconfig`でRoslynアナライザを有効にしてアトリビュートの付け忘れを見つける方法を紹介しています。
 
+### UnityでXREAL AURA向けの開発環境をセットアップする
+
+[UnityでXREAL AURA向けの開発環境をセットアップする - Zenn](https://zenn.dev/meson_tech_blog/articles/xreal-aura-unity-setup)
+
+Unity 6.6でXREAL AURA向けの開発環境を最小限の構成で整える手順を紹介しています。
+Android XRのBuild ProfileとOpenXRを設定し、空のURPプロジェクトからAPKをインストールして、キューブを表示するまでを説明しています。
+Windows 11では、Android XR Engine HubとXR Stream Clientを使うDirect Previewで実機プレビューする設定も解説しています。
+
 ### アセットの依存関係と参照元を可視化するUnityエディタ拡張の設計と実装
 
 [アセットの依存関係と参照元を可視化するUnityエディタ拡張の設計と実装 - Sumzap Engineering Blog](https://tech.sumzap.co.jp/entry/unity-asset-dependency-viewer-design-and-implementation)
