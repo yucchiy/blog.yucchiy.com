@@ -315,7 +315,7 @@ MSBuild パイプラインでは、ルートスクリプトと各 `.asmdef` の�
 ```
 
 なお、通常の C# / .NET 開発で広く使われる `Directory.Build.props` は、現時点の `Unity.Sdk` では既定で無効（`ImportDirectoryBuildProps=false`）になっており、`ProjectSettings/enableDirectoryBuild.config` を配置した場合のみ非パッケージに対して有効になる実装のようです。
-そのため、自動生成される `.gen.csproj` に対して外部プロジェクト参照や NuGet パッケージ、Roslyn Analyzer などの設定を追加したい場合は、現時点では `UnityProject.Build.props` に記述する形のようです（特定アセンブリだけに適用したい場合は `Condition` で対象を絞れます）。
+そのため、自動生成される `.gen.csproj` に対して外部プロジェクト参照や NuGet パッケージ、Roslyn Analyzer などの設定を追加したい場合は、現時点では `UnityProject.Build.props` に記述します（特定アセンブリだけに適用したい場合は `Condition` で対象を絞れます）。
 
 ### 手書きの `.csproj` の配置
 
@@ -390,6 +390,7 @@ public class Greeter
 ```
 
 `VerifyRunner.Run()` および macOS スタンドアロン Player から `new Greeter().CalculateScore(100, 3)` を実行したところ、`Library/ScriptAssemblies/SharedCore.dll` まで自動で配置され、どちらでも `400` が返ることを確認できました。
+Player では、`[RuntimeInitializeOnLoadMethod]` を付けたメソッドを用意し、起動時に同じ処理を呼び出しています。
 なお、ここでは `net10.0` を指定しましたが、.NET Standard 2.1 のみ対応するプラットフォームを含める場合は `netstandard2.1` への変更を検討する必要がありそうです（IL2CPP / AOT での動作は未確認です）。
 公式マニュアルには、1 つのプロジェクトで複数のターゲットフレームワークを対象にはできず、必要な場合はターゲットフレームワークごとに `.csproj` を分けると書かれています。
 サーバー・クライアント共有ロジックなどの Pure C# プロジェクトを、そのまま Unity プロジェクト配下で管理する構成も取りやすくなりそうです。
@@ -452,7 +453,6 @@ public string ToJson(string name)
 同梱の `Unity.EntryPoint.Sdk`（`1.0.138`）を見ると、Editor 向けの構成では、`Main.EntryPoint.csproj` が参照するプロジェクトと同名のアセンブリだけが `Library/ScriptAssemblies/` へコピーされます。
 NuGet パッケージの DLL はこの対象に入らないため、Editor からは読み込めません。
 Player 向けの構成にはこの絞り込みがなく、出力された DLL がすべて `Library/PlayerScriptAssemblies/` へコピーされます。
-手元の `7000.0.0a23` 環境では Restore・コンパイルと macOS スタンドアロン Player 実行までは通ったものの、Editor 上（メニュー実行・Play Mode）での実行まではうまくいかず、このあたりはまだ課題が残っていそうでした。
 
 ### Unity API 依存パッケージのブロック（`MSBU0006` / `MSBU0007`）
 
@@ -670,6 +670,7 @@ public string GetGeneratedMessage()
 ```
 
 `VerifyRunner.Run()` から `new Greeter().GetGeneratedMessage()` を呼び出したところ、事前の DLL ビルドなしで `GeneratedGreeting.g.cs` が生成され、`Hello from Source Generator!` が返ることを確認できました。
+Analyzer と同じく `Library/ScriptAssemblies/HelloSourceGenerator.dll` にも `Broken assembly` 警告が出ました。
 
 なお、ここまでの検証内容をすべてまとめた `UnityProject.Build.props` の全体は以下の通りです。
 
@@ -693,6 +694,69 @@ public string GetGeneratedMessage()
                       PrivateAssets="all" />
   </ItemGroup>
 </Project>
+```
+
+`Assets/Scripts/SampleLib/Greeter.cs` の全体は以下の通りです。
+
+```csharp
+using Newtonsoft.Json;
+using SampleGenerated;
+using SharedCore;
+
+public class Greeter
+{
+    public int CalculateScore(int baseScore, int combo)
+    {
+        return ScoreCalculator.Calculate(baseScore, combo);
+    }
+
+    public string ToJson(string name)
+    {
+        return JsonConvert.SerializeObject(new { Message = $"Hello, {name}!" });
+    }
+
+    public string GetGeneratedMessage()
+    {
+        return GeneratedGreeting.Message;
+    }
+}
+
+public class ForbiddenSample {}
+```
+
+`Assets/Editor/VerifyRunner.cs` の全体は以下の通りです。
+`ToJson` は Editor では例外になるため、後続の呼び出しが止まらないよう、呼び出しを 1 つずつ `try` / `catch` で包んでいます。
+
+```csharp
+using System;
+using UnityEditor;
+using UnityEngine;
+
+public static class VerifyRunner
+{
+    [MenuItem("Tools/Run Unity 7 Samples")]
+    public static void Run()
+    {
+        CSharp14Sample.Run();
+
+        var greeter = new Greeter();
+        Try("SharedCore", () => greeter.CalculateScore(100, 3).ToString());
+        Try("Newtonsoft.Json", () => greeter.ToJson("Editor"));
+        Try("Source Generator", () => greeter.GetGeneratedMessage());
+    }
+
+    private static void Try(string name, Func<string> action)
+    {
+        try
+        {
+            Debug.Log($"[{name}] {action()}");
+        }
+        catch (Exception e)
+        {
+            Debug.Log($"[{name}] {e.GetType().Name}: {e.Message}");
+        }
+    }
+}
 ```
 
 ## まとめ
