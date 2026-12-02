@@ -314,8 +314,12 @@ MSBuild パイプラインでは、ルートスクリプトと各 `.asmdef` の�
         Condition="'$(CurrentPackageName)' == '' and Exists('$(SolutionDir)UnityProject.Build.props')"/>
 ```
 
-なお、通常の C# / .NET 開発で広く使われる `Directory.Build.props` は、現時点の `Unity.Sdk` では既定で無効（`ImportDirectoryBuildProps=false`）になっており、`ProjectSettings/enableDirectoryBuild.config` を配置した場合のみ非パッケージに対して有効になる実装のようです。
-そのため、自動生成される `.gen.csproj` に対して外部プロジェクト参照や NuGet パッケージ、Roslyn Analyzer などの設定を追加したい場合は、現時点では `UnityProject.Build.props` に記述します（特定アセンブリだけに適用したい場合は `Condition` で対象を絞れます）。
+なお、通常の C# / .NET 開発で広く使われる `Directory.Build.props` と `Directory.Build.targets` は、現時点の `Unity.Sdk` では既定で読み込まれません（`ImportDirectoryBuildProps=false`）。
+[公式マニュアル](https://docs.unity3d.com/7000.0/Documentation/Manual/script-compilation-msbuild-unity.html)には、`ProjectSettings/enableDirectoryBuild.config` というファイルを作成すると有効になること、有効にしても UPM パッケージのプロジェクトと `Main.EntryPoint.csproj` には適用されないことが書かれています。
+`7000.0.0a23` で空の `enableDirectoryBuild.config` を置いたところ、`Assembly-CSharp` と `SampleLib` の `.gen.csproj` で `Directory.Build.props` と `Directory.Build.targets` が読み込まれました。
+
+マニュアルは、プロジェクト全体への設定の追加には、設定ファイルなしで同じ範囲に適用される `UnityProject.Build.props` を推奨しています。
+本記事でも、`.gen.csproj` への外部プロジェクト参照や NuGet パッケージ、Roslyn Analyzer などの設定は `UnityProject.Build.props` に記述します（特定アセンブリだけに適用したい場合は `Condition` で対象を絞れます）。
 
 ### 手書きの `.csproj` の配置
 
