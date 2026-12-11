@@ -5,7 +5,10 @@ pubDatetime: 2026-12-11T09:00:00+09:00
 tags:
   - Unity
   - C#
+  - Advent Calendar
 ---
+
+[Unity Advent Calendar 2026](https://qiita.com/advent-calendar/2026/unity) の11日目の記事です。
 
 Unity 6.6 で、Player ビルドの C# コードに含める診断機能を制御する **Managed Code Variant** が追加され、プリプロセッサシンボルの `DEVELOPMENT_BUILD` と `UNITY_64` が非推奨になりました。
 どちらも Unity の実務コードで長く使われてきたシンボルですが、Unity 6.6 では使うだけで Roslyn アナライザーの警告が出るようになり、URP の Rendering Debugger をはじめとする組み込み機能の有効条件も新しいシンボルへ移行しています。
