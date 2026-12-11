@@ -1,0 +1,1096 @@
+<!DOCTYPE html><html dir="ltr" lang="ja" class="scroll-smooth" data-astro-cid-ju4pidww> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="/favicon.png"><link rel="canonical" href="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html"><meta name="generator" content="Astro v7.3.5"><!-- General Meta Tags --><title>Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか | Yucchiy&#39;s Note</title><meta name="title" content="Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか | Yucchiy's Note"><meta name="description" content="Unity 6.6 で追加された Managed Code Variant の仕組みと、非推奨となった DEVELOPMENT_BUILD と UNITY_64 の挙動、書き換え方、実プロジェクトへの影響と対策を実測結果とともにまとめます。"><meta name="author" content="向井 祐一郎"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph / Facebook --><meta property="og:title" content="Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか | Yucchiy's Note"><meta property="og:description" content="Unity 6.6 で追加された Managed Code Variant の仕組みと、非推奨となった DEVELOPMENT_BUILD と UNITY_64 の挙動、書き換え方、実プロジェクトへの影響と対策を実測結果とともにまとめます。"><meta property="og:url" content="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html"><meta property="og:image" content="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant/index.png"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-11T00:00:00.000Z"><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html"><meta property="twitter:title" content="Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか | Yucchiy's Note"><meta property="twitter:description" content="Unity 6.6 で追加された Managed Code Variant の仕組みと、非推奨となった DEVELOPMENT_BUILD と UNITY_64 の挙動、書き換え方、実プロジェクトへの影響と対策を実測結果とともにまとめます。"><meta property="twitter:image" content="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant/index.png"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか | Yucchiy's Note","image":"https://blog.yucchiy.com/2026/12/unity66-managed-code-variant/index.png","datePublished":"2026-12-11T00:00:00.000Z","author":[{"@type":"Person","name":"向井 祐一郎","url":"https://blog.yucchiy.com"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Yucchiy's Note" href="https://blog.yucchiy.com/rss.xml"><meta name="theme-color" content=""><script async src="https://www.googletagmanager.com/gtag/js?id=G-6SV1P550ZW"></script><script>(function(){const PUBLIC_GA_MEASUREMENT_ID = "G-6SV1P550ZW";
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", PUBLIC_GA_MEASUREMENT_ID);
+          })();</script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/Footer.CDeev5JG.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-eq54l3i4-1"] { view-transition-name: unity-6-6-\3067-development-build-\304C\975E\63A8\5968\306B\306A\3063\305F\8A71\FF1A-managed-code-variant-\3067\4F55\304C\5909\308F\308B\304B; }@layer astro { ::view-transition-old(unity-6-6-\3067-development-build-\304C\975E\63A8\5968\306B\306A\3063\305F\8A71\FF1A-managed-code-variant-\3067\4F55\304C\5909\308F\308B\304B) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity-6-6-\3067-development-build-\304C\975E\63A8\5968\306B\306A\3063\305F\8A71\FF1A-managed-code-variant-\3067\4F55\304C\5909\308F\308B\304B) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity-6-6-\3067-development-build-\304C\975E\63A8\5968\306B\306A\3063\305F\8A71\FF1A-managed-code-variant-\3067\4F55\304C\5909\308F\308B\304B) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity-6-6-\3067-development-build-\304C\975E\63A8\5968\306B\306A\3063\305F\8A71\FF1A-managed-code-variant-\3067\4F55\304C\5909\308F\308B\304B) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-3"] { view-transition-name: c; }@layer astro { ::view-transition-old(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-4"] { view-transition-name: advent-calendar; }@layer astro { ::view-transition-old(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-5"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-6"] { view-transition-name: c; }@layer astro { ::view-transition-old(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(c) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-6"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-6"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-7"] { view-transition-name: advent-calendar; }@layer astro { ::view-transition-old(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(advent-calendar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-7"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-7"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-7"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-7"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-7"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body data-astro-cid-ju4pidww>  <header> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4">
+Skip to content
+</a> <div id="nav-container" class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"> <div id="top-nav-wrap" class="relative flex w-full items-baseline justify-between bg-background p-4 sm:items-center sm:py-6"> <a href="/" class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"> Yucchiy&#39;s Note </a> <nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"> <button id="menu-btn" class="focus-outline self-end p-2 sm:hidden" aria-label="Open Menu" aria-expanded="false" aria-controls="menu-items"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6h16" /><path d="M7 12h13" /><path d="M10 18h10" /></svg> </button> <ul id="menu-items" class="mt-4 grid w-44 grid-cols-2 place-content-center gap-2 [&amp;>li>a]:block [&amp;>li>a]:px-4 [&amp;>li>a]:py-3 [&amp;>li>a]:text-center [&amp;>li>a]:font-medium [&amp;>li>a]:hover:text-accent sm:[&amp;>li>a]:px-2 sm:[&amp;>li>a]:py-1 hidden sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0"> <li class="col-span-2"> <a href="/posts">
+Posts
+</a> </li> <li class="col-span-2"> <a href="/projects">
+Projects
+</a> </li> <li class="col-span-2"> <a href="/tags">
+Tags
+</a> </li> <li class="col-span-2"> <a href="/archives" class="group inline-block hover:text-accent focus-outline flex justify-center p-3 sm:p-1" aria-label="archives" title="Archives">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden sm:inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> <span class="sm:sr-only">Archives</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <a href="/search" class="group inline-block hover:text-accent focus-outline flex p-3 sm:p-1" aria-label="search" title="Search">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> <span class="sr-only">Search</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <button id="theme-btn" class="focus-outline relative size-12 p-4 sm:size-8 hover:[&amp;&gt;svg]:stroke-accent" title="Toggles light &amp; dark" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> </li> </ul> </nav> </div> </div> <div class="mx-auto max-w-app px-4"> <hr class="border-border" aria-hidden="true"> </div> </header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);e&&t&&n&&r&&e.addEventListener(`click`,()=>{let i=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,i?`false`:`true`),e.setAttribute(`aria-label`,i?`Open Menu`:`Close Menu`),t.classList.toggle(`hidden`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}e(),document.addEventListener(`astro:after-swap`,e);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-4"> <a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-6 flex items-center text-sm text-foreground/80 hover:text-accent">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-5 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span>Go back</span>  </a> </div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`);t&&e&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body> <h1 data-astro-transition-scope="astro-eq54l3i4-1" class="inline-block text-balance text-2xl font-semibold tracking-tight text-heading sm:text-3xl"> Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか </h1> <div class="mt-4 flex items-center gap-2"> <div class="flex items-center gap-x-1.5 opacity-70"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block min-w-[1rem] text-accent size-5"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm" datetime="2026-12-11T00:00:00.000Z">2026年12月11日</time> </div> <span aria-hidden="true" class="max-sm:hidden hidden">|</span>  </div> <div class="mt-5"> <div class="flex items-center gap-1">  <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html&amp;text=Unity%206.6%20%E3%81%A7%20DEVELOPMENT_BUILD%20%E3%81%8C%E9%9D%9E%E6%8E%A8%E5%A5%A8%E3%81%AB%E3%81%AA%E3%81%A3%E3%81%9F%E8%A9%B1%EF%BC%9AManaged%20Code%20Variant%20%E3%81%A7%E4%BD%95%E3%81%8C%E5%A4%89%E3%82%8F%E3%82%8B%E3%81%8B" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <ul class="mt-2 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-2" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-3" href="/tags/c" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> C# </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-4" href="/tags/advent-calendar" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Advent Calendar </a> </li> </ul> </div> <article id="article" class="app-prose mx-auto mt-10 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a> の11日目の記事です。</p>
+<p>Unity 6.6 で、Player ビルドの C# コードに含める診断機能を制御する <strong>Managed Code Variant</strong> が追加され、プリプロセッサシンボルの <code>DEVELOPMENT_BUILD</code> と <code>UNITY_64</code> が非推奨になりました。
+どちらも Unity の実務コードで長く使われてきたシンボルですが、Unity 6.6 では使うだけで Roslyn アナライザーの警告が出るようになり、URP の Rendering Debugger をはじめとする組み込み機能の有効条件も新しいシンボルへ移行しています。</p>
+<p>Unity 6.7 LTS のリリースを機に、新しいバージョンへ移行するプロジェクトも増えてくると思いますが、InstanceID から EntityId への移行のような破壊的変更に比べると、この変更は取り上げられる機会が少ない印象です。
+一方で、開発用ビルドの作り方や既存の <code>#if</code> には影響します。
+そこでこの記事では、仕組みと書き換え方、ビルド設定で見直す点を実測結果とともにまとめます。</p>
+<p>Unity 6.6 へ上げる際に押さえておきたい点は次の 4 つです。</p>
+<ul>
+<li>Development Build をオンにしただけでは Checked 相当にならず、Rendering Debugger などの診断機能が外れる</li>
+<li>開発用 Player では Build Profile の上書きかビルドスクリプトで Checked を指定し、配布用は Release のままにする</li>
+<li><code>DEVELOPMENT_BUILD</code> と <code>UNITY_64</code> は 6.6 で警告になり、Unity 7.0 での定義停止が予定されている</li>
+<li>6.6 の実測では iOS と Android で <code>UNITY_64</code> が定義されないことを確認した（6.5 以前は未確認）</li>
+</ul>
+<p>確認した環境と範囲は以下の通りです。</p>
+<ul>
+<li>検証環境: Unity 6000.6.12f1（macOS arm64、URP テンプレートの新規プロジェクト）</li>
+<li>macOS Standalone（Mono）: Player ビルド実行、シンボル出力、および Rendering Debugger の画面表示（Development Build オンの Checked と Release）を確認</li>
+<li>iOS・Android（IL2CPP）: <code>PlayerBuildInterface.CompilePlayerScripts</code> のコンパイル結果（Release と Checked）、および Android の APK ビルド（ARM64、Release、Development Build オフ）を確認（端末での実行は未実施）</li>
+<li>ソースコード確認: URP 17.6.0 の依存先である SRP Core 17.6.0（<code>com.unity.render-pipelines.core</code>）</li>
+<li>未確認: IDE（Rider や VS Code）上での警告表示、6.5 以前のモバイルビルドにおける <code>UNITY_64</code> の挙動</li>
+</ul>
+<h2 id="managed-code-variant-とは何か">Managed Code Variant とは何か</h2>
+<h3 id="66-で何が変わったか">6.6 で何が変わったか</h3>
+<p><strong>Managed Code Variant</strong> は、Player ビルドの C# コードにどの段階まで診断コードを含めるかを選ぶ Player Settings の項目です。
+<a href="https://docs.unity.com/en-us/engine/6000.6/manual/upgrade-guides/upgrade-guide-unity66">Upgrade to Unity 6.6</a>（以降 Upgrade Guide）では、Player 本体（Unity エンジンのランタイム）の構成とは独立して C# コードに出力する診断用シンボルを制御する設定だと説明されています。
+<strong>Edit > Project Settings > Player > Other Settings > Optimization</strong> にある「Managed Code Variant」からプラットフォームごとに設定でき、次の 4 段階（以下、バリアント）から選びます。
+以下は各バリアント自体の効果です。</p>
+<ul>
+<li><strong>Release</strong>: 診断用シンボルを追加せず、C# の最適化を有効にする（既定値）</li>
+<li><strong>Instrumented</strong>: プロファイリングや計測向けのシンボルを定義し、C# コードを最適化してコンパイルする</li>
+<li><strong>Checked</strong>: Instrumented の内容に加え、安全性チェックやアサーション向けのシンボルを定義し、C# コードを最適化してコンパイルする</li>
+<li><strong>Debug</strong>: Checked の内容に加え、<code>DEBUG</code> を定義し、C# コードの最適化を無効にしてコンパイルする</li>
+</ul>
+<p><img alt="Project Settings &gt; Player &gt; Other Settings &gt; Optimization にある Managed Code Variant の設定欄（既定値は Release）" loading="lazy" decoding="async" sizes="(min-width: 880px) 880px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="880" height="175" src="/_astro/player-settings-managed-code-variant.O3TQRs-O_Z11EDen.webp" srcset="/_astro/player-settings-managed-code-variant.O3TQRs-O_5NEnG.webp 640w, /_astro/player-settings-managed-code-variant.O3TQRs-O_1AKlAL.webp 750w, /_astro/player-settings-managed-code-variant.O3TQRs-O_Z4CmHY.webp 828w, /_astro/player-settings-managed-code-variant.O3TQRs-O_Z11EDen.webp 880w"></p>
+<p>上位のバリアントほど下位のバリアントの内容をすべて含みます。
+コードの最適化を切るのは Debug だけで、Release、Instrumented、Checked の 3 つは最適化を有効にしたままコンパイルされます。</p>
+<p>スクリプトから取得や変更を行う API として、<a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/managedcodevariant"><code>UnityEditor.ManagedCodeVariant</code></a> 列挙型と <a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/playersettings/getmanagedcodevariant"><code>PlayerSettings.GetManagedCodeVariant</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/playersettings/setmanagedcodevariant"><code>PlayerSettings.SetManagedCodeVariant(NamedBuildTarget, ManagedCodeVariant)</code></a> が追加されました。
+また、Build Profile ごとに Player Settings を上書きしてバリアントを設定することもできます（詳細は後述）。</p>
+<h3 id="なぜ変更されたか">なぜ変更されたか</h3>
+<p>これまでの Unity では、ビルド設定の <strong>Development Build</strong> チェックボックスが、Player 本体の構成と、C# スクリプトのコンパイル時の診断シンボル（<code>DEVELOPMENT_BUILD</code> や <code>UNITY_ASSERTIONS</code> など）の両方をまとめて切り替えていました。</p>
+<p>Unity 6.6 ではこの 2 つが分離されました。
+具体的には、Player 本体は Development Build オフのまま C# の安全性チェックだけを有効にする Checked ビルドや、プロファイリング計測だけを有効にする Instrumented ビルドを組み立てられるようになります。
+左が Unity 6.5 まで、右が Unity 6.6 からの構成です。
+点線は、移行措置として Development Build 側でも定義される一部のシンボルを示します。</p>
+<p><img alt="Unity 6.5 まで（左）と Unity 6.6 から（右）の Development Build と Managed Code Variant の構成比較図" loading="lazy" decoding="async" sizes="(min-width: 1920px) 1920px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1920" height="947" src="/_astro/mcv-split-diagram.DmGKwSSb_ZcVNSO.webp" srcset="/_astro/mcv-split-diagram.DmGKwSSb_D5txi.webp 640w, /_astro/mcv-split-diagram.DmGKwSSb_Tz8ig.webp 750w, /_astro/mcv-split-diagram.DmGKwSSb_Z1RdWrw.webp 828w, /_astro/mcv-split-diagram.DmGKwSSb_UgaEY.webp 1080w, /_astro/mcv-split-diagram.DmGKwSSb_2aehw6.webp 1280w, /_astro/mcv-split-diagram.DmGKwSSb_Z1D4As6.webp 1668w, /_astro/mcv-split-diagram.DmGKwSSb_ZcVNSO.webp 1920w"></p>
+<p>実際に macOS（Mono）で URP テンプレートの新規プロジェクトをビルドして出力サイズを比較すると、Player 本体と C# のアセンブリでサイズの増え方が大きく異なることが分かります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ビルド構成</th><th>合計サイズ（byte）</th><th>Assembly-CSharp.dll（byte）</th></tr></thead><tbody><tr><td>Release、Development Build オフ</td><td>77,745,656</td><td>5,120</td></tr><tr><td>Release、Development Build オン</td><td>172,231,417</td><td>5,632</td></tr><tr><td>Instrumented、Development Build オフ</td><td>77,776,536</td><td>5,632</td></tr><tr><td>Checked、Development Build オフ</td><td>78,628,164</td><td>5,632</td></tr><tr><td>Debug、Development Build オフ</td><td>79,018,980</td><td>5,632</td></tr></tbody></table>
+<p>Development Build のオンとオフの差は約 94 MB あり、そのほとんどは開発用の Player 本体による差です。
+一方、Development Build をオフのまま Release から Checked に切り替えた場合の増加は約 0.9 MB、Debug でも約 1.3 MB でした（内訳は未確認ですが、後述する SRP のデバッグ用リソースが含まれる可能性があります）。</p>
+<p>また、<code>UNITY_64</code> が非推奨になった理由は、スクリプトをコンパイルする時点では実行環境のビット数が確定しないためです。
+たとえば Android のように ARMv7（32 bit）と ARM64（64 bit）の両方へ同じ C# アセンブリを使う構成では、コンパイル時のプリプロセッサシンボルでビット数を分岐できません。</p>
+<h3 id="既存設定との関係">既存設定との関係</h3>
+<p>Development Build のチェックボックス自体と、実行時に開発用 Player かを判定する <code>Debug.isDebugBuild</code> は廃止されていません。
+Unity 公式は <a href="https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546">Discussions の告知スレッド</a>で、これらは変わらないと案内しています。</p>
+<p>変わったのは、Development Build が C# のコンパイルに与える影響です。
+6.6 より前では Development Build をオンにすると Checked 相当のビルドになっていましたが、6.6 では Managed Code Variant の既定値が Release であり、Development Build をオンにしただけでは Checked 相当にはなりません。
+安全性のチェックを含めたい場合は、明示的に Managed Code Variant を Checked に設定する必要があります。</p>
+<p>ただし、Development Build で <strong>Script Debugging</strong> チェックボックス（<code>BuildOptions.AllowDebugging</code>）をオンにした場合は、C# の診断シンボルとコンパイラの最適化設定（<code>/optimize-</code>）が Managed Code Variant を Debug に設定した場合と同等になります。
+一方で Script Debugging をオンにすると <code>boot.config</code> に <code>player-connection-debug=1</code> が付く点が異なり、Debug バリアント単体（Development Build オン、Script Debugging オフ）では <code>0</code> のままです。</p>
+<p>Burst の安全性チェックを Debug や Checked で有効にする変更は、<a href="https://unity.com/releases/editor/alpha/7000.0.0a12">7000.0.0a12 のリリースノート</a>（Unity 7.0 alpha）に記載されている変更です。
+6000.6.12f1 の macOS Player（Mono、Burst 2.0.0、Collections 6.6.0）で Burst のジョブから <code>NativeArray</code> の範囲外を読む処理を試したところ、Editor ではエラーが出る一方、Release、Checked、Debug（いずれも Development Build オフ）と Release（Development Build オン）の 4 構成ではいずれも範囲外アクセスのエラーは記録されませんでした。
+ほかのプラットフォームや IL2CPP での挙動は未確認です。</p>
+<h3 id="非推奨と削除のスケジュール">非推奨と削除のスケジュール</h3>
+<p><code>DEVELOPMENT_BUILD</code> と <code>UNITY_64</code> は Unity 6.6（<a href="https://unity.com/releases/editor/alpha/6000.6.0a6">6000.6.0a6</a>）で非推奨となり、使用時に警告（<code>UAC0008</code> と <code>UAC0009</code>）が出るようになりました。
+2026 年 12 月 9 日の <a href="https://unity.com/blog/unity-6.7-lts-is-now-available">Unity 6.7 LTS 公開告知</a>では、6.7 LTS が Unity 6 シリーズの完結と位置づけられ、次は 2027 年初頭の Unity 7 が案内されています（2026 年 12 月時点で 6000.8 の公開版は確認できません）。
+また、<a href="https://discussions.unity.com/t/planned-breaking-changes-in-unity-7-0/1740094">Unity 7.0 の破壊的変更予告（Discussions 1740094）</a>でも、両シンボルの定義を 7.0 で停止し、使用箇所はコンパイラ警告で知らせると明記しています。
+これらを踏まえると、現時点では Unity 7.0 への移行を目安に準備しておくのが妥当です。</p>
+<p>なお、6.6 当初の案内である Upgrade Guide には「Unity 6.8 で完全に削除され、使用するとコンパイルエラーになる」と書かれており、この記述は 6.7 版と 7.0 版のマニュアルにも残っています。</p>
+<p>資料ごとの記載と確認できた内容は次のとおりです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>資料</th><th>記載内容</th></tr></thead><tbody><tr><td><a href="https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546">Discussions 1721546</a>（2026-05-30 告知、2026-06-16 返信）</td><td>5 月の告知で 6.8 での定義停止を予告しつつ、エラー化はフィードバック次第で警告にとどめる可能性を留保。6 月 16 日の返信でも、定義停止後は警告にとどめる方向へ傾いていると言及。</td></tr><tr><td><a href="https://discussions.unity.com/t/planned-breaking-changes-in-unity-7-0/1740094">Discussions 1740094</a>（2026-10-22）</td><td>Unity 7.0 の破壊的変更予告で、両シンボルの定義を 7.0 で停止し、使用箇所はコンパイラ警告で知らせると明記。</td></tr><tr><td><a href="https://unity.com/releases/editor/alpha/7000.0.0a9">7000.0.0a9</a>（2026-10-13、a8 からの変更欄）／<a href="https://unity.com/releases/editor/alpha/7000.0.0a10">7000.0.0a10</a>（2026-10-15、累積欄に再掲）</td><td>全プラットフォームで両シンボルの定義を停止し、<code>BuildOptions.ForceEnableAssertions</code> などの関連 API を「削除」と記載。シンボル使用時の警告についての記載はない。</td></tr><tr><td>7000.0.0a23 同梱 Roslyn アナライザー（実測）</td><td>両シンボルを定義しない最小の C# ソースを既定の重大度でコンパイルしたところ、<code>UAC0008</code> と <code>UAC0009</code> は警告として出力された（6.7 LTS や 7.0 正式版の実測ではない）。</td></tr><tr><td><a href="https://github.com/Unity-Technologies/UnityCsReference/blob/8e8c216c04ca7eea8b7433e800926be39317fd4d/Editor/Mono/BuildPipeline/Settings/BuildOptions.bindings.cs#L168">7000.0.0a23 ソースコード（UnityCsReference）</a></td><td><code>BuildOptions.ForceEnableAssertions</code> がメンバーとして残っており、<code>[Obsolete(..., true)]</code> により使うとコンパイルエラーになる（6000.7.0f1 のソースでは <code>[Obsolete]</code> の警告）。</td></tr></tbody></table>
+<p>両シンボルは廃止される前提で、定義の停止は Unity 7.0 で予定されています。
+使用箇所がコンパイルエラーになる時期は、現時点では断定できません。
+警告のままでも定義が止まれば <code>#if</code> の分岐は変わるため、6.6 か 6.7 のうちに置き換えておくのがよさそうです。</p>
+<h2 id="コードで見るシンボル定義と書き換え方">コードで見るシンボル定義と書き換え方</h2>
+<h3 id="4-バリアントと-development-build-の実測結果">4 バリアントと Development Build の実測結果</h3>
+<p>公式ドキュメントの間でも、Development Build 時の移行措置として残るシンボルや <code>DEBUG</code> の扱いについて記述の食い違いがあります。
+たとえば 6.6 の公式マニュアルでは Development Build で <code>UNITY_ASSERTIONS</code> と <code>UNITY_INCLUDE_INSTRUMENTATION</code> が定義されると書かれていますが、Upgrade Guide では <code>UNITY_ASSERTIONS</code> と <code>ENABLE_PROFILER</code> が挙げられています（なお、公式マニュアルの表はバリアント自体が追加するシンボルを示しています）。</p>
+<p>そこで、Unity 6000.6.12f1（macOS arm64、Mono）で <code>#if</code> と <code>[Conditional]</code> を使って各シンボルの定義有無を出力する Player をビルドし、4 バリアントと Development Build のオンとオフの全 8 通りを実測しました。
+以下は、確認用クラスの中に置いた判定メソッドの抜粋です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Collections</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Generic</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> List</span><span style="--shiki-light:#999999;--shiki-dark:#666666">&#x3C;</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">string</span><span style="--shiki-light:#999999;--shiki-dark:#666666">></span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> DefinedSymbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">    var</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> =</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> new</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> List</span><span style="--shiki-light:#999999;--shiki-dark:#666666">&#x3C;</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">string</span><span style="--shiki-light:#999999;--shiki-dark:#666666">>();</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> DEBUG</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">DEBUG</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_ASSERTIONS</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_ASSERTIONS</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_ENABLE_CHECKS</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_ENABLE_CHECKS</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_INCLUDE_INSTRUMENTATION</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_INCLUDE_INSTRUMENTATION</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> ENABLE_PROFILER</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">ENABLE_PROFILER</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> DEVELOPMENT_BUILD</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">DEVELOPMENT_BUILD</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_64</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_64</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">    return</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> symbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>macOS Standalone（Mono）での実測結果は次の通りです。
+○は定義されたこと、－は定義されなかったことを示します。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>バリアント</th><th>Development Build</th><th><code>DEBUG</code></th><th><code>UNITY_ASSERTIONS</code></th><th><code>UNITY_ENABLE_CHECKS</code></th><th><code>UNITY_INCLUDE_INSTRUMENTATION</code></th><th><code>ENABLE_PROFILER</code></th><th><code>DEVELOPMENT_BUILD</code></th><th><code>UNITY_64</code></th><th><code>Debug.isDebugBuild</code></th></tr></thead><tbody><tr><td>Release</td><td>オフ</td><td>－</td><td>－</td><td>－</td><td>－</td><td>－</td><td>－</td><td>○</td><td>false</td></tr><tr><td>Release</td><td>オン</td><td>○</td><td>○</td><td>－</td><td>－</td><td>○</td><td>○</td><td>○</td><td>true</td></tr><tr><td>Instrumented</td><td>オフ</td><td>－</td><td>－</td><td>－</td><td>○</td><td>○</td><td>－</td><td>○</td><td>false</td></tr><tr><td>Instrumented</td><td>オン</td><td>○</td><td>○</td><td>－</td><td>○</td><td>○</td><td>○</td><td>○</td><td>true</td></tr><tr><td>Checked</td><td>オフ</td><td>－</td><td>○</td><td>○</td><td>○</td><td>○</td><td>－</td><td>○</td><td>false</td></tr><tr><td>Checked</td><td>オン</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>true</td></tr><tr><td>Debug</td><td>オフ</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>－</td><td>○</td><td>false</td></tr><tr><td>Debug</td><td>オン</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>true</td></tr></tbody></table>
+<p>この表から読み取れる挙動は次のとおりです。</p>
+<ol>
+<li>既定の Release で Development Build をオンにしても、<code>UNITY_ENABLE_CHECKS</code> と <code>UNITY_INCLUDE_INSTRUMENTATION</code> は定義されない。<code>DEVELOPMENT_BUILD</code>、<code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>ENABLE_PROFILER</code> は移行措置として定義される。</li>
+<li>Development Build オンの行は、同じバリアントのオフの行に <code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>ENABLE_PROFILER</code>、<code>DEVELOPMENT_BUILD</code> を加えたものになる</li>
+<li><code>DEBUG</code> は Debug バリアントで Development Build がオフの場合にも定義され、Release バリアントで Development Build がオンの場合はコンパイラ最適化（<code>/optimize+</code>）と共存する（<code>DEBUG</code> の定義は最適化無効を意味しない）</li>
+<li>この macOS Player の組み合わせでは、<code>Debug.isDebugBuild</code> は Development Build のオンとオフだけで決まり、Debug バリアントであっても Development Build がオフなら <code>false</code> を返した</li>
+<li><code>[Conditional("DEVELOPMENT_BUILD")]</code> や <code>[Conditional("UNITY_INCLUDE_INSTRUMENTATION")]</code> の付いたメソッド呼び出しの有無は、対応するシンボルの列と一致した</li>
+<li>Release バリアントで Development Build と Script Debugging をオンにした場合は、<code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>UNITY_ENABLE_CHECKS</code>、<code>UNITY_INCLUDE_INSTRUMENTATION</code>、<code>ENABLE_PROFILER</code> のすべてが定義され、C# の診断シンボルとコンパイラ最適化設定（<code>/optimize-</code>）が Debug バリアント相当になった</li>
+</ol>
+<p>Editor 上で同じ確認を実行すると、<code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>UNITY_ENABLE_CHECKS</code>、<code>UNITY_INCLUDE_INSTRUMENTATION</code>、<code>ENABLE_PROFILER</code>、<code>UNITY_64</code> が定義され、<code>DEVELOPMENT_BUILD</code> は定義されませんでした。
+実行時の値は <code>Debug.isDebugBuild</code> が <code>true</code>、<code>IntPtr.Size</code> が 8 です。</p>
+<p>また、iOS と Android（IL2CPP）についても、<code>PlayerBuildInterface.CompilePlayerScripts</code> でコンパイルした <code>Assembly-CSharp.dll</code> とコンパイラ引数（<code>Assembly-CSharp.rsp</code>）を確認しました。
+確認した Release と Checked の組み合わせでは、定義される診断シンボルは macOS と同じでしたが、<code>UNITY_64</code> だけは挙動が異なります。
+なお、掲載した全行で共通して <code>ENABLE_IL2CPP</code> が定義されていました。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ターゲット</th><th>バリアント</th><th>Development Build</th><th>定義された診断・互換シンボル</th><th><code>UNITY_64</code></th></tr></thead><tbody><tr><td>iOS</td><td>Release</td><td>オフ</td><td>－</td><td>－</td></tr><tr><td>iOS</td><td>Release</td><td>オン</td><td><code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>ENABLE_PROFILER</code>、<code>DEVELOPMENT_BUILD</code></td><td>－</td></tr><tr><td>iOS</td><td>Checked</td><td>オフ</td><td><code>UNITY_ASSERTIONS</code>、<code>UNITY_ENABLE_CHECKS</code>、<code>UNITY_INCLUDE_INSTRUMENTATION</code>、<code>ENABLE_PROFILER</code></td><td>－</td></tr><tr><td>Android</td><td>Release</td><td>オフ</td><td>－</td><td>－</td></tr><tr><td>Android</td><td>Release</td><td>オン</td><td><code>DEBUG</code>、<code>UNITY_ASSERTIONS</code>、<code>ENABLE_PROFILER</code>、<code>DEVELOPMENT_BUILD</code></td><td>－</td></tr><tr><td>Android</td><td>Checked</td><td>オフ</td><td><code>UNITY_ASSERTIONS</code>、<code>UNITY_ENABLE_CHECKS</code>、<code>UNITY_INCLUDE_INSTRUMENTATION</code>、<code>ENABLE_PROFILER</code></td><td>－</td></tr></tbody></table>
+<p>確認した iOS と Android の構成ではいずれも <code>UNITY_64</code> が定義されず、Android でターゲットアーキテクチャを ARM64 のみにしても定義されませんでした。
+Android の ARM64、Release、Development Build オフの条件で APK を実ビルドした結果でも同じです（実機端末での実行確認は未実施）。</p>
+<h3 id="警告-uac0008-と-uac0009-の挙動">警告 UAC0008 と UAC0009 の挙動</h3>
+<p>Unity 6.6 で <code>#if</code> や <code>[Conditional(...)]</code> に非推奨シンボルを使うと、Roslyn アナライザーが次の警告を出します。</p>
+<ul>
+<li><code>UAC0008</code>: <code>UNITY_64</code> を使った場合</li>
+<li><code>UAC0009</code>: <code>DEVELOPMENT_BUILD</code> を使った場合</li>
+</ul>
+<p>検証用プロジェクトの <code>Assets/Examples/DeprecatedSymbolsExample.cs</code> に次のコードを用意しました。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Diagnostics</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">namespace</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> ManagedCodeVariantSample</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Examples</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">    public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> class</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> DeprecatedSymbolsExample</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    {</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> string</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Describe</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> DEVELOPMENT_BUILD</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">            return</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">development build</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">elif</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_64</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">            return</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">64 bit</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">else</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">            return</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">other</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        [</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Conditional</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">DEVELOPMENT_BUILD</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)]</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> LogForDevelopment</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">string</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            UnityEngine</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Debug</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Log</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    }</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>Unity 6000.6.12f1 でこのコードをコンパイルすると、Console とコンパイル結果に次の警告が出ました（18 行目の <code>[Conditional("DEVELOPMENT_BUILD")]</code> にも <code>UAC0009</code> が出ます）。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>Assets/Examples/DeprecatedSymbolsExample.cs(9,5): warning UAC0009: DEVELOPMENT_BUILD preprocessor directive has been deprecated. Please use one of the managed code variant directives (such as DEBUG, UNITY_ENABLE_CHECKS or UNITY_INCLUDE_INSTRUMENTATION) if different code paths are desired for different managed code variants. Checking for development build is possible at runtime using Debug.isDebugBuild. See the Conditional Compilation manual page for more details.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Assets/Examples/DeprecatedSymbolsExample.cs(11,7): warning UAC0008: UNITY_64 preprocessor directive has been deprecated. Please use either a runtime check (for example, condition based on IntPtr.Size) or replace it with bitness independent code instead.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Assets/Examples/DeprecatedSymbolsExample.cs(18,22): warning UAC0009: ...（文面は 9 行目と同じ）</span></span></code></pre>
+<p>Console には 9 行目と 18 行目の <code>UAC0009</code>、11 行目の <code>UAC0008</code> が並んで表示されます。</p>
+<p><img alt="DeprecatedSymbolsExample.cs をコンパイルしたときに Console に表示された UAC0009 と UAC0008 の警告" loading="lazy" decoding="async" sizes="(min-width: 921px) 921px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="921" height="269" src="/_astro/console-uac-warnings.BZ4dGxQw_278l8z.webp" srcset="/_astro/console-uac-warnings.BZ4dGxQw_FELK.webp 640w, /_astro/console-uac-warnings.BZ4dGxQw_Z87e1W.webp 750w, /_astro/console-uac-warnings.BZ4dGxQw_1jK42K.webp 828w, /_astro/console-uac-warnings.BZ4dGxQw_278l8z.webp 921w"></p>
+<p>警告の抑止とエラー化について、6000.6.12f1 で試した結果をまとめます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>設定方法</th><th>6000.6.12f1 での結果</th></tr></thead><tbody><tr><td><code>#pragma warning disable UAC0009</code> で囲む</td><td>指定した範囲の <code>UAC0009</code> だけ抑止できた（<code>UAC0008</code> は残る）</td></tr><tr><td><code>Assets/csc.rsp</code> に <code>-warnaserror+</code> を書く</td><td><code>UAC0008</code> と <code>UAC0009</code> がコンパイルエラーになった</td></tr><tr><td><code>Assets/csc.rsp</code> に <code>-nowarn:UAC0008,UAC0009</code> を書く</td><td><code>-warnaserror+</code> と併用しても警告とエラーの両方が 0 件になった</td></tr></tbody></table>
+<p>Discussions 上には「<code>#pragma warning disable UAC0009</code> で抑止できない」という 2026 年 6 月時点のユーザー報告がありましたが（報告時のバージョンは未確認）、6000.6.12f1 の検証では <code>#pragma</code> で抑止できました。</p>
+<h3 id="公式が勧める書き換え方">公式が勧める書き換え方</h3>
+<p>Unity 7.0 で <code>DEVELOPMENT_BUILD</code> の定義が止まると、コンパイルエラーにならなくても <code>#if DEVELOPMENT_BUILD</code> で囲んだデバッグ機能やログが開発用 Player から静かに外れます。
+逆に <code>#if !DEVELOPMENT_BUILD</code> を使って開発用 Player でスキップしていた処理（リリース向けの接続先切り替えや、FishNet 4.7.5 の <a href="https://github.com/FirstGearGames/FishNet/blob/feab0ac48b503dda6db6b9bdebf5161f46850825/Assets/FishNet/Runtime/Generated/Component/Utility/BandwidthDisplay.cs#L191-L197"><code>BandwidthDisplay.cs</code></a> にある統計表示の制限など）は、開発用 Player でも分岐が通るようになります。
+6.6 のうちに用途に応じた書き換えへ移しておくのが安全です。</p>
+<p>Upgrade Guide では、用途ごとに次の書き換え先が案内されています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>これまでの用途</th><th>書き換え先</th></tr></thead><tbody><tr><td>安全性チェック、入力検証、アサーション</td><td><code>#if UNITY_ENABLE_CHECKS</code></td></tr><tr><td>プロファイラー計測、デバッグ用の名前付け、診断ログ</td><td><code>#if UNITY_INCLUDE_INSTRUMENTATION</code> または <code>[Conditional("UNITY_INCLUDE_INSTRUMENTATION")]</code></td></tr><tr><td>開発用 Player かどうかの実行時判定</td><td><code>Debug.isDebugBuild</code></td></tr><tr><td>32 bit と 64 bit の切り替え（<code>UNITY_64</code>）</td><td>実行時の <code>IntPtr.Size</code> による判定、またはビット数に依存しない実装</td></tr></tbody></table>
+<p><code>UNITY_ENABLE_CHECKS</code> と <code>UNITY_INCLUDE_INSTRUMENTATION</code> はどちらも検証環境の Editor では定義されていたため、従来の <code>#if UNITY_EDITOR || DEVELOPMENT_BUILD</code> のうち <code>UNITY_EDITOR ||</code> は多くの場合で外せます（外す前に手元の環境で定義されているか確かめてください）。
+書き換え前の例です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_EDITOR</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> ||</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> DEVELOPMENT_BUILD</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> ValidateState</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#A0ADA0;--shiki-dark:#758575DD">    // 状態の整合性チェック</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span></code></pre>
+<p>書き換え後の例です（Checked / Debug バリアントと Editor で有効）。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_ENABLE_CHECKS</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> ValidateState</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#A0ADA0;--shiki-dark:#758575DD">    // 状態の整合性チェック</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span></code></pre>
+<p>プロファイラー向けの計測や診断ログには <code>[Conditional("UNITY_INCLUDE_INSTRUMENTATION")]</code> を使うと、呼び出し側に <code>#if</code> を散らさずに済みます。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Diagnostics</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">[</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Conditional</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_INCLUDE_INSTRUMENTATION</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)]</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">static</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> LogDiagnostic</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">string</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    UnityEngine</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Debug</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Log</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>Development Build オフの Player でも Managed Code Variant を Checked にできるため（QA 向けの検証ビルドなど）、自前のデバッグ機能は目的に応じて使い分けます。
+安全性チェックや描画デバッグのように Checked ビルドにも残してよいものは、<code>#if UNITY_ENABLE_CHECKS</code> を使います。
+開発用 Player かどうかを実行時に判定したい場合は、<code>Debug.isDebugBuild</code> を使います（Editor では常に <code>true</code> のため、Player のみに限定する場合は <code>#if !UNITY_EDITOR</code> などの条件と併用します）。
+ただし、通常の <code>if</code> による実行時判定ではコードや文字列が Player の配布物に残ります。
+チートメニューのように配布物からコード自体を除外したい機能は、開発用の Build Profile などでだけ定義する独自シンボルを用意し、<code>#if</code> で囲んでおくのが安全そうです。</p>
+<p><code>UNITY_64</code> の置き換え例は Upgrade Guide で次のように示されています。</p>
+<p>書き換え前の例です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#A0ADA0;--shiki-dark:#758575DD">// メソッド本体の抜粋（HashWithoutUnalignedLoads などの実装は省略）</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> !</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">UNITY_64</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> &#x26;&#x26;</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_ANDROID</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">    return</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> HashWithoutUnalignedLoads</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">buffer</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> length</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">else</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">    return</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> HashWithUnalignedLoads</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">buffer</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> length</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span></code></pre>
+<p>書き換え後の例です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#A0ADA0;--shiki-dark:#758575DD">// メソッド本体の抜粋（HashWithoutUnalignedLoads などの実装は省略）</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_ANDROID</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">    if</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> (</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">IntPtr</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Size</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> ==</span><span style="--shiki-light:#2F798A;--shiki-dark:#4C9A91"> 4</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">        return</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> HashWithoutUnalignedLoads</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">buffer</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> length</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">    return</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> HashWithUnalignedLoads</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">buffer</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> length</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span></code></pre>
+<p>Unity 6.6 より前のバージョンも同時にサポートするパッケージや共有コードでは、<code>UNITY_6000_6_OR_NEWER</code> で分岐します。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Diagnostics</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> UNITY_6000_6_OR_NEWER</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">[</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Conditional</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">UNITY_INCLUDE_INSTRUMENTATION</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)]</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">else</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">[</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Conditional</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">DEVELOPMENT_BUILD</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)]</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">static</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> LogDiagnostic</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">string</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    UnityEngine</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Debug</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Log</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">message</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>実行時の分岐であれば、6.6 未満では <code>Debug.isDebugBuild</code> を使う書き方も Upgrade Guide で案内されています。</p>
+<h2 id="development-build-だけでは有効にならない機能">Development Build だけでは有効にならない機能</h2>
+<p>Unity 6.6 では Managed Code Variant の既定値が Release のため、Script Debugging をオフのまま Development Build をオンにしただけでは Checked 相当になりません。
+SRP Core 17.6.0（URP 17.6.0 の依存先）のソースを確認したところ、Rendering Debugger の標準の入力登録（<code>DebugManager</code> の <code>RegisterDebugInputs</code>）と起動時の有効化処理（<code>DebugUpdater.RuntimeInit</code> の <code>EnableRuntime</code>）が <code>#if UNITY_ENABLE_CHECKS</code> で囲まれており、UI Toolkit 版の UI も <code>ENABLE_UIELEMENTS_MODULE &#x26;&#x26; UNITY_ENABLE_CHECKS</code> の条件に従います。
+URP 関連 3 パッケージ（Core、Universal、Universal Config）の C# ソースに <code>DEVELOPMENT_BUILD</code> は残っておらず、実測のコンパイル引数でも既定の Release で Development Build をオンにしたビルドには <code>UNITY_ENABLE_CHECKS</code> が渡りませんでした。</p>
+<p>実際に 6000.6.12f1 の macOS Player（Mono、Development Build オン）で Checked と Release の 2 構成をビルドし、起動後に <code>DebugManager.instance.displayRuntimeUI = true</code> を設定して画面を確認しました。
+Checked では Rendering Debugger のランタイム UI が開いたのに対し、Release ではビルド時の Console に <code>"Stripping Runtime Debug Shader Variants, you won't be able to use some features of Rendering Debugger in the Player Build."</code> という通知が出ており、起動後は UI が開かず Development Console に次の例外が表示されました。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>NotSupportedException: Rendering Debugger Runtime UI requires the UIElements module.</span></span></code></pre>
+<p>この例外は <code>DebugManager.UIState.cs</code> で <code>ENABLE_RENDERING_DEBUGGER_UI</code> が未定義のときに投げられますが、同ファイルの先頭では <code>#if ENABLE_UIELEMENTS_MODULE &#x26;&#x26; UNITY_ENABLE_CHECKS</code> のときだけ <code>ENABLE_RENDERING_DEBUGGER_UI</code> が定義されます。
+例外メッセージは UIElements モジュールを理由に挙げていますが、この構成で欠けているのは <code>UNITY_ENABLE_CHECKS</code> であり、メッセージだけを見ると原因を取り違えやすくなります。</p>
+<p>Checked（Development Build オン）ではランタイム UI が開きます（macOS、Mono で確認）。</p>
+<p><img alt="Checked（Development Build オン）の macOS Player で Rendering Debugger のランタイム UI が開いた画面" loading="lazy" decoding="async" sizes="(min-width: 1280px) 1280px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1280" height="720" src="/_astro/rendering-debugger-checked-dev.ekIG1jD__Z254DU9.webp" srcset="/_astro/rendering-debugger-checked-dev.ekIG1jD__ZE7GdK.webp 640w, /_astro/rendering-debugger-checked-dev.ekIG1jD__ZDcJWV.webp 750w, /_astro/rendering-debugger-checked-dev.ekIG1jD__Zak6SB.webp 828w, /_astro/rendering-debugger-checked-dev.ekIG1jD__ZAb1ey.webp 1080w, /_astro/rendering-debugger-checked-dev.ekIG1jD__Z254DU9.webp 1280w"></p>
+<p>Release（Development Build オン）では UI が開かず、Development Console に例外が表示されます。</p>
+<p><img alt="Release（Development Build オン）の macOS Player で UI が開かず Development Console に NotSupportedException が表示された画面" loading="lazy" decoding="async" sizes="(min-width: 1280px) 1280px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1280" height="720" src="/_astro/rendering-debugger-release-dev.CeW9t0NF_1Vd3qp.webp" srcset="/_astro/rendering-debugger-release-dev.CeW9t0NF_Z20gxxs.webp 640w, /_astro/rendering-debugger-release-dev.CeW9t0NF_Z1YlBhD.webp 750w, /_astro/rendering-debugger-release-dev.CeW9t0NF_Z1vsXdj.webp 828w, /_astro/rendering-debugger-release-dev.CeW9t0NF_Z1E5rGV.webp 1080w, /_astro/rendering-debugger-release-dev.CeW9t0NF_1Vd3qp.webp 1280w"></p>
+<p>そのほかの公式機能については、Upgrade Guide で Unity Physics の整合性チェックや Entities Journaling がバリアントに従う対象として挙げられています。
+Adaptive Performance は、6000.6.12f1 同梱の Apple / Android provider（6.0.0）のログメソッドに <code>[Conditional("DEVELOPMENT_BUILD")]</code> と <code>[Conditional("UNITY_INCLUDE_INSTRUMENTATION")]</code> の 2 条件が付いており、Release の Development Build でも呼び出しが残ります（7000.0.0a23 同梱版では <code>UNITY_INCLUDE_INSTRUMENTATION</code> のみ）。</p>
+<h2 id="ビルドスクリプトと-ci-で見直すところ">ビルドスクリプトと CI で見直すところ</h2>
+<p>仕様と実測を踏まえ、Unity 6.6 へ上げたプロジェクトでビルドスクリプトや CI を見直す際に気づきにくい 4 点を整理します。</p>
+<h3 id="1-development-build-を組むスクリプトはバリアントも指定する">1. Development Build を組むスクリプトはバリアントも指定する</h3>
+<p>前章のとおり、Unity 6.6 では Development Build をオンにしただけでは Checked 相当にならないため、開発用 Player を組む際はバリアントも明示的に指定します。
+指定方法は 2 つあります。</p>
+<p>1 つ目は、ビルドスクリプトから <a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/playersettings/setmanagedcodevariant"><code>PlayerSettings.SetManagedCodeVariant</code></a> を呼ぶ方法です。
+この API はプロジェクト設定を書き換えるため、一時的な切り替えとして使う場合はビルド後に元の値へ戻します。
+Build Profile を指定してビルドする場合は、指定したプロファイルがビルド直前にアクティブになるため、Player Settings の上書きがある構成では設定と復元が別の Player Settings に向くことがあります。
+先に対象の Build Profile をアクティブにしてから使ってください。</p>
+<p>以下は Editor フォルダか Editor 専用 asmdef に置いてそのままコンパイルできるコード例です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> System</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> UnityEditor</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">using</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> UnityEditor</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">Build</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> class</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> VariantBuild</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">    public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> static</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> BuildWithVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">NamedBuildTarget</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> target</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> ManagedCodeVariant</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> variant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> Action</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> buildAction</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    {</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        var</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> previous</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> =</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> PlayerSettings</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">GetManagedCodeVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">target</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">        PlayerSettings</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">SetManagedCodeVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">target</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> variant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">        try</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">            buildAction</span><span style="--shiki-light:#999999;--shiki-dark:#666666">();</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">        finally</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            PlayerSettings</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">SetManagedCodeVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">target</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> previous</span><span style="--shiki-light:#999999;--shiki-dark:#666666">);</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    }</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>呼び出し例（Standalone の開発用 Player を Checked でビルドする場合）です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">VariantBuild</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">BuildWithVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    NamedBuildTarget</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Standalone</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">    ManagedCodeVariant</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">Checked</span><span style="--shiki-light:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    ()</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> =></span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> BuildPipeline</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">BuildPlayer</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">buildOptions</span><span style="--shiki-light:#999999;--shiki-dark:#666666">));</span></span></code></pre>
+<p>2 つ目は、Build Profile 側で Player Settings を上書きする方法です。
+Build Profile で Development Build と Script Debugging をオンにすると、Development Build の下に設定の一部が Managed Code Variant へ分かれた旨の案内が表示され、Script Debugging の下に Wait For Managed Debugger の欄が現れます。</p>
+<p><img alt="Build Profile で Development Build と Script Debugging をオンにした画面。Development Build の下に 6.6 の案内、Script Debugging の下に Wait For Managed Debugger が表示される" loading="lazy" decoding="async" sizes="(min-width: 860px) 860px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="860" height="245" src="/_astro/build-profile-development-build.CRbAFZcO_WdXy8.webp" srcset="/_astro/build-profile-development-build.CRbAFZcO_Z1wr4cQ.webp 640w, /_astro/build-profile-development-build.CRbAFZcO_1IQ4sx.webp 750w, /_astro/build-profile-development-build.CRbAFZcO_Z5A4XG.webp 828w, /_astro/build-profile-development-build.CRbAFZcO_WdXy8.webp 860w"></p>
+<p>対象プロファイルで <strong>Add Settings > Player Settings</strong> を追加すると、その中の <strong>Other Settings > Optimization</strong> からプロファイルごとに Managed Code Variant を選べます。</p>
+<p><img alt="Build Profile で Add Settings &gt; Player Settings により上書きした中の Managed Code Variant 設定欄" loading="lazy" decoding="async" sizes="(min-width: 830px) 830px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="830" height="100" src="/_astro/build-profile-player-settings-override.hSmxbQXa_ZWj0sJ.webp" srcset="/_astro/build-profile-player-settings-override.hSmxbQXa_Z1c9UHp.webp 640w, /_astro/build-profile-player-settings-override.hSmxbQXa_Z1pRa2I.webp 750w, /_astro/build-profile-player-settings-override.hSmxbQXa_ZXPzRz.webp 828w, /_astro/build-profile-player-settings-override.hSmxbQXa_ZWj0sJ.webp 830w"></p>
+<p>Unity 6.7 LTS では、この上書きをスクリプトから作成・取得・削除できる <a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/build/profile/buildprofileplayersettings"><code>BuildProfilePlayerSettings</code></a> API も追加されています。
+なお、Player Settings 全体を上書きせずに済む専用項目を求める要望が <a href="https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546/25">Unity Discussions</a> で挙がっており、Unity 公式は検討すると回答していますが、現時点では提供されていません。</p>
+<h3 id="2-非推奨になったビルド関連の-api">2. 非推奨になったビルド関連の API</h3>
+<p>ビルド自動化スクリプトやエディター拡張で使う API にも、非推奨になったものがあります。
+確認できた範囲では、たとえば次のものです。</p>
+<ul>
+<li><code>BuildOptions.ForceEnableAssertions</code>（Unity 本体）: <code>PlayerSettings.SetManagedCodeVariant(namedBuildTarget, ManagedCodeVariant.Checked)</code> を使う（6000.6.12f1 と 6000.7.0f1 のソースでは <code>[Obsolete]</code> の警告、7000.0.0a23 のソースでは <code>[Obsolete(..., true)]</code> により使うとコンパイルエラー）</li>
+<li><code>CoreBuildData.developmentBuild</code>（SRP Core）: 6.6 で常に <code>false</code> を返すようになったため、<code>useDiagnosticChecks</code>（選択中のバリアントが Checked か Debug かを返す）に置き換える</li>
+<li><code>CodeAnalysisFlags.DevelopmentBuild</code>（Project Auditor）: <code>CodeAnalysisFlags.DebugManagedCodeVariant</code> を使う（6000.6.12f1 で <code>[Obsolete]</code>）</li>
+</ul>
+<p>これ以外にも、利用しているパッケージによっては同様の非推奨 API が含まれる可能性があります。</p>
+<h3 id="3-ci-の-warnings-as-errors">3. CI の warnings as errors</h3>
+<p>対象アセンブリで <code>-warnaserror+</code> などにより <code>UAC0008</code> や <code>UAC0009</code> をエラーにしている CI では、6.6 へ上げた直後にビルドが止まります。
+アップグレード作業とコード移行を分けたい場合は、<code>Assets/csc.rsp</code> に <code>-nowarn:UAC0008,UAC0009</code> を一時的に追加するか、該当ファイルを <code>#pragma warning disable UAC0008, UAC0009</code> のように対象の診断 ID を両方指定して囲みます（<code>UAC0009</code> だけでは <code>UAC0008</code> が残ります）。</p>
+<p>移行期間中の一時抑止として <code>Assets/csc.rsp</code> に書く内容の例です。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>-warnaserror+</span></span>
+<span class="line"><span>-nowarn:UAC0008,UAC0009</span></span></code></pre>
+<h3 id="4-unity_64-のモバイルでの扱い">4. <code>UNITY_64</code> のモバイルでの扱い</h3>
+<p>前述のとおり、6000.6.12f1 で確認した iOS と Android の構成では <code>UNITY_64</code> が定義されず、<code>#if UNITY_64</code> は <code>#else</code> 側がコンパイルされました（実機端末での実行と、6.5 以前のモバイルでの挙動は未確認）。
+ネイティブプラグインとの連携やメモリレイアウトの都合でポインタサイズに応じた分岐が必要な場合は、<code>#if UNITY_64</code> をやめて <code>IntPtr.Size == 8</code>（または <code>4</code>）による実行時判定へ置き換えます。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>Unity 6.6 の Managed Code Variant により、Player 本体の構成と C# の診断コードが分離されました。
+既定値が Release であることから、Script Debugging をオフにしたままこれまで通り Development Build を作るだけでは <code>UNITY_ENABLE_CHECKS</code> が定義されず、SRP のデバッグ機能などが外れます。</p>
+<p>まずはプロジェクト内の <code>DEVELOPMENT_BUILD</code> と <code>UNITY_64</code> の使用箇所を洗い出し、開発用の Build Profile かビルドスクリプトで Checked を指定して配布用は Release のままにする運用へ整えたうえで、用途に応じた新シンボルや <code>Debug.isDebugBuild</code>、<code>IntPtr.Size</code> への移行を進めておくと、今後の Unity 7 への移行でも慌てずに済みます。</p>
+<h2 id="参考">参考</h2>
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/building-and-publishing/managed-code-variants">Configure a build for debugging and profiling（Unity 6.6 Manual）</a></li>
+<li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/upgrade-guides/upgrade-guide-unity66">Upgrade to Unity 6.6（Unity 6.6 Manual）</a></li>
+<li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/building-and-publishing/build-settings/build-profiles-reference#add-settings">Build Profiles window reference（Unity 6.6 Manual）</a></li>
+<li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/conditional-compilation/scripting-symbol-reference">Scripting symbol reference（Unity 6.6 Manual）</a></li>
+<li><a href="https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/managedcodevariant">ManagedCodeVariant（Unity 6.6 Scripting API）</a></li>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/build/profile/buildprofileplayersettings">BuildProfilePlayerSettings（Unity 6.7 Scripting API）</a></li>
+<li><a href="https://unity.com/blog/unity-6.7-lts-is-now-available">Unity 6.7 LTS is now available（Unity Blog）</a></li>
+<li><a href="https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546">UNITY_64 and DEVELOPMENT_BUILD deprecation and Managed Code Variants（Unity Discussions）</a></li>
+<li><a href="https://discussions.unity.com/t/planned-breaking-changes-in-unity-7-0/1740094">Planned breaking changes in Unity 7.0（Unity Discussions）</a></li>
+<li><a href="https://unity.com/releases/editor/alpha/6000.6.0a5">Unity 6000.6.0a5 Release Notes</a></li>
+<li><a href="https://unity.com/releases/editor/alpha/6000.6.0a6">Unity 6000.6.0a6 Release Notes</a></li>
+<li><a href="https://unity.com/releases/editor/alpha/7000.0.0a9">Unity 7000.0.0a9 Release Notes</a></li>
+<li><a href="https://unity.com/releases/editor/alpha/7000.0.0a10">Unity 7000.0.0a10 Release Notes</a></li>
+<li><a href="https://unity.com/releases/editor/alpha/7000.0.0a12">Unity 7000.0.0a12 Release Notes</a></li>
+</ul> </article> <hr class="my-8 border-dashed">  <ul class="my-4 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-5" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-6" href="/tags/c" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> C# </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-7" href="/tags/advent-calendar" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Advent Calendar </a> </li> </ul> <div class="flex items-center gap-1 flex-col md:items-start"> <span class="italic">Share this post on:</span> <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html&amp;text=Unity%206.6%20%E3%81%A7%20DEVELOPMENT_BUILD%20%E3%81%8C%E9%9D%9E%E6%8E%A8%E5%A5%A8%E3%81%AB%E3%81%AA%E3%81%A3%E3%81%9F%E8%A9%B1%EF%BC%9AManaged%20Code%20Variant%20%E3%81%A7%E4%BD%95%E3%81%8C%E5%A4%89%E3%82%8F%E3%82%8B%E3%81%8B" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/unity66-managed-code-variant.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg>
+Back To Top
+</span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+    const footer = document.querySelector("footer");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+
+      // Adjust button position when footer is visible (mobile only)
+      if (footer && window.innerWidth < 768) {
+        const footerRect = footer.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const buttonHeight = 56 + 32; // size-14 (56px) + bottom-8 (32px)
+
+        if (footerRect.top < viewportHeight) {
+          const offset = viewportHeight - footerRect.top + 16;
+          btnContainer.style.bottom = `${offset}px`;
+        } else {
+          btnContainer.style.bottom = "";
+        }
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <hr class="my-6 border-dashed"> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/2026/12/unity7-alpha-csharp-dev-environment" class="group flex w-full justify-end gap-2 text-end sm:col-start-2"> <div> <span class="text-sm text-foreground/70">Next Post</span> <div class="mt-1 text-base leading-snug font-medium text-heading group-hover:text-accent"> Unity 7.0 Alpha の C# 開発環境を試す </div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 inline-block size-5 flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full mt-auto"> <div class="mx-auto max-w-app px-0"> <hr class="border-border" aria-hidden="true"> </div> <div class="flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4"> <div class="flex-wrap justify-center gap-1 flex"> <a href="https://github.com/yucchiy" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on GitHub">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg> <span class="sr-only">Yucchiy&#39;s Note on GitHub</span>  </a><a href="https://x.com/yucchiy_" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on X">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on X</span>  </a><a href="https://www.linkedin.com/in/yucchiy/" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on LinkedIn">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on LinkedIn</span>  </a> </div> <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"> <span>Copyright &#169; 2026 Yucchiy&#39;s Note</span> <span class="hidden sm:inline">&nbsp;|&nbsp;</span> <span>All rights reserved.</span> </div> </div> </footer>  </body> </html> <!-- GLightbox CSS --> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    const headings = Array.from(
+      document.querySelectorAll("h2, h3, h4, h5, h6")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const copyButtonLabel = "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Initialize GLightbox for image zoom functionality */
+  function initializeLightbox() {
+    const images = document.querySelectorAll('.app-prose img');
+
+    images.forEach((img) => {
+      // data属性を設定してライトボックス対象として識別（個別表示）
+      img.setAttribute('data-glightbox', '');
+
+      // alt属性があればタイトルとして表示
+      if (img.alt) {
+        img.setAttribute('title', img.alt);
+      }
+    });
+
+    // GLightboxインスタンス作成
+    const lightbox = GLightbox({
+      selector: '[data-glightbox]',
+      descPosition: 'bottom',
+      touchNavigation: true, // ピンチズームを有効化するためtrueに設定（個別表示のため実質スワイプ切り替えなし）
+      keyboardNavigation: false, // 矢印キー切り替えなし
+      closeOnOutsideClick: true,
+      openEffect: 'zoom',
+      closeEffect: 'zoom',
+      zoomable: true, // ピンチインアウトによるズームを有効化
+      draggable: true, // ドラッグによる移動を有効化
+    });
+  }
+  initializeLightbox();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () => {
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+
+    // GLightbox を再初期化
+    initializeLightbox();
+  });
+</script>
