@@ -52,13 +52,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pagefind-
 
-      # OG cache filenames omit some rendered fields (e.g. the Unity Weekly
-      # description). Only restore from the same Markdown and generator revision.
+      # The renderer validates each PNG by its pixel inputs before reuse.
+      # Restore the latest archive across article and renderer revisions.
       - name: Cache OG Images
         uses: actions/cache@v4
         with:
-          path: system/node_modules/.og_image_cache
-          key: ${{ runner.os }}-${{ runner.arch }}-og-images-v2-${{ steps.blog-system.outputs.commit }}-${{ hashFiles('articles/**/*.md') }}
+          path: system/.og-image-cache/v3
+          key: ${{ runner.os }}-${{ runner.arch }}-og-images-v3-${{ steps.blog-system.outputs.commit }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-og-images-v3-
 
       - name: Build
         run: cd system && npm run build
