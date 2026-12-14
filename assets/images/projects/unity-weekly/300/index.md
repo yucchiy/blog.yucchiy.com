@@ -387,7 +387,7 @@ Google Play Games plugin for Unity 2.2.1でGame Statsを導入する流れを、
 
 [Google Antigravity ＋ Unity CLI 〜スキル導入編〜 - Qiita](https://qiita.com/kerimeka/items/9c0b52338174f4cd6c2e)
 
-[ポノス Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ponos)の7日目の記事です。
+[PONOS Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ponos)の7日目の記事です。
 
 環境構築を扱った前回の記事の続編で、AntigravityのAgent Skillsを使い、UnityのC#コードのレビューを`/code-review-unity`で呼べるスキルを作る手順を紹介しています。
 `.agents/skills/`に`SKILL.md`を置き、`disable-model-invocation: true`で明示的に呼んだ時だけ動かす設定も説明しています。
@@ -406,7 +406,7 @@ CoreCLRでエディターのコードを常駐するDefault ALCに、ユーザ�
 
 [ライトベイクは片面ポリゴンでトラブル - tabibito18’s diary](https://tabibito18.hateblo.jp/entry/2026/10/17/093743)
 
-[Cluster Advent Calendar 2026](https://adventar.org/calendars/13496)の8日目の記事です。
+[Cluster #1 Advent Calendar 2026](https://adventar.org/calendars/13496)の8日目の記事です。
 
 ライトベイクで、片面ポリゴンや重なったポリゴンの影がぼやける原因を、Texel Validityの表示で調べた内容をまとめています。
 マテリアルの「Double Sided Global Illumination」を有効にすると解消した事例を、植物のアセットの例とあわせて紹介しています。
