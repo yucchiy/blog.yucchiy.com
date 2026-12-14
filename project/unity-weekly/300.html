@@ -1,0 +1,844 @@
+<!DOCTYPE html><html dir="ltr" lang="ja" class="false" data-astro-cid-ju4pidww> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="/favicon.png"><link rel="canonical" href="https://blog.yucchiy.com/project/unity-weekly/300.html"><meta name="generator" content="Astro v7.3.5"><!-- General Meta Tags --><title>Unity Weekly 300 | Yucchiy&#39;s Note</title><meta name="title" content="Unity Weekly 300 | Yucchiy's Note"><meta name="description" content="2026/12/14週のUnity Weeklyです。Unity 7.0の低レベルAnimation API、Unity 6.7 LTSの2D機能とuGUIの更新、本番での利用が推奨になったSwift Xcodeプロジェクト形式、Matchmakingなど4サービスの無料化、Advent Calendar 2026の記事などを紹介しています。"><meta name="author" content="向井 祐一郎"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph / Facebook --><meta property="og:title" content="Unity Weekly 300 | Yucchiy's Note"><meta property="og:description" content="2026/12/14週のUnity Weeklyです。Unity 7.0の低レベルAnimation API、Unity 6.7 LTSの2D機能とuGUIの更新、本番での利用が推奨になったSwift Xcodeプロジェクト形式、Matchmakingなど4サービスの無料化、Advent Calendar 2026の記事などを紹介しています。"><meta property="og:url" content="https://blog.yucchiy.com/project/unity-weekly/300.html"><meta property="og:image" content="https://blog.yucchiy.com/project/unity-weekly/300/index.png"><!-- Article Published/Modified time --><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://blog.yucchiy.com/project/unity-weekly/300.html"><meta property="twitter:title" content="Unity Weekly 300 | Yucchiy's Note"><meta property="twitter:description" content="2026/12/14週のUnity Weeklyです。Unity 7.0の低レベルAnimation API、Unity 6.7 LTSの2D機能とuGUIの更新、本番での利用が推奨になったSwift Xcodeプロジェクト形式、Matchmakingなど4サービスの無料化、Advent Calendar 2026の記事などを紹介しています。"><meta property="twitter:image" content="https://blog.yucchiy.com/project/unity-weekly/300/index.png"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Unity Weekly 300 | Yucchiy's Note","image":"https://blog.yucchiy.com/project/unity-weekly/300/index.png","datePublished":"undefined","author":[{"@type":"Person","name":"向井 祐一郎","url":"https://blog.yucchiy.com"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Yucchiy's Note" href="https://blog.yucchiy.com/rss.xml"><meta name="theme-color" content=""><script async src="https://www.googletagmanager.com/gtag/js?id=G-6SV1P550ZW"></script> <script>(function(){const PUBLIC_GA_MEASUREMENT_ID = "G-6SV1P550ZW";
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    // Preserve the Arguments object queued by Google's gtag snippet.
+    // eslint-disable-next-line prefer-rest-params
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+  gtag("config", PUBLIC_GA_MEASUREMENT_ID);
+})();</script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/Footer.CDeev5JG.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-ixci5i7f-1"] { view-transition-name: unity-weekly-300; }@layer astro { ::view-transition-old(unity-weekly-300) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity-weekly-300) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity-weekly-300) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity-weekly-300) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-ixci5i7f-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-ixci5i7f-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-ixci5i7f-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-ixci5i7f-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-ixci5i7f-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-ixci5i7f-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-ixci5i7f-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-ixci5i7f-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: unity-weekly; }@layer astro { ::view-transition-old(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-3"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-4"] { view-transition-name: unity-weekly; }@layer astro { ::view-transition-old(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity-weekly) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-5"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body data-astro-cid-ju4pidww>  <header> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4">
+Skip to content
+</a> <div id="nav-container" class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"> <div id="top-nav-wrap" class="relative flex w-full items-baseline justify-between bg-background p-4 sm:items-center sm:py-6"> <a href="/" class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"> Yucchiy&#39;s Note </a> <nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"> <button id="menu-btn" class="focus-outline self-end p-2 sm:hidden" aria-label="Open Menu" aria-expanded="false" aria-controls="menu-items"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6h16" /><path d="M7 12h13" /><path d="M10 18h10" /></svg> </button> <ul id="menu-items" class="mt-4 grid w-44 grid-cols-2 place-content-center gap-2 [&amp;>li>a]:block [&amp;>li>a]:px-4 [&amp;>li>a]:py-3 [&amp;>li>a]:text-center [&amp;>li>a]:font-medium [&amp;>li>a]:hover:text-accent sm:[&amp;>li>a]:px-2 sm:[&amp;>li>a]:py-1 hidden sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0"> <li class="col-span-2"> <a href="/posts">
+Posts
+</a> </li> <li class="col-span-2"> <a href="/projects">
+Projects
+</a> </li> <li class="col-span-2"> <a href="/tags">
+Tags
+</a> </li> <li class="col-span-2"> <a href="/archives" class="group inline-block hover:text-accent focus-outline flex justify-center p-3 sm:p-1" aria-label="archives" title="Archives">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden sm:inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> <span class="sm:sr-only">Archives</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <a href="/search" class="group inline-block hover:text-accent focus-outline flex p-3 sm:p-1" aria-label="search" title="Search">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> <span class="sr-only">Search</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <button id="theme-btn" class="focus-outline relative size-12 p-4 sm:size-8 hover:[&amp;&gt;svg]:stroke-accent" title="Toggles light &amp; dark" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> </li> </ul> </nav> </div> </div> <div class="mx-auto max-w-app px-4"> <hr class="border-border" aria-hidden="true"> </div> </header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);e&&t&&n&&r&&e.addEventListener(`click`,()=>{let i=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,i?`false`:`true`),e.setAttribute(`aria-label`,i?`Open Menu`:`Close Menu`),t.classList.toggle(`hidden`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}e(),document.addEventListener(`astro:after-swap`,e);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-4"> <a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-6 flex items-center text-sm text-foreground/80 hover:text-accent">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-5 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span>Go back</span>  </a> </div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`);t&&e&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body> <h1 data-astro-transition-scope="astro-ixci5i7f-1" class="inline-block text-2xl font-semibold tracking-tight text-balance text-heading sm:text-3xl"> Unity Weekly 300 </h1> <div class="mt-4 flex items-center gap-2"> <div class="flex items-center gap-x-1.5 opacity-70"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block min-w-[1rem] text-accent size-5"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm" datetime="2026-12-14T00:00:00.000Z">2026年12月14日</time> </div> </div> <div class="mt-5"> <div class="flex items-center gap-1">  <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/project/unity-weekly/300.html&amp;text=Unity%20Weekly%20300" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/project/unity-weekly/300.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/project/unity-weekly/300.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <ul class="mt-2 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-2" href="/tags/unity-weekly" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity Weekly </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-3" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li> </ul> </div> <article id="article" class="app-prose mx-auto mt-10 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <h2 id="unity-officials">Unity Officials</h2>
+<h3 id="new-unity-animation-low-level-api-in-70">New Unity Animation low level API in 7.0</h3>
+<p><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526">New Unity Animation low level API in 7.0 - Animation Product Updates - Unity Discussions</a></p>
+<p>Unity 7000.0.0a23から利用できる、新しい低レベルのUnity Animation APIを紹介するディスカッションです。
+<a href="https://youtu.be/gJV4fZ7dpQw?t=873">Unite Tokyoのロードマップ</a>で発表したアニメーションシステムの改善の一環で、今後のアニメーション機能はこのAPIの上に作られると説明しています。
+APIは<code>Unity.Animations</code>名前空間にあり、<a href="https://docs.unity.com/en-us/engine/7000.0/script-reference/unity/animations">Scripting Reference</a>が公開されています。</p>
+<ul>
+<li>Burstでコンパイルされる低レベルのC# API</li>
+<li>ECSと互換</li>
+<li>Transform、Sprite、プロパティに対応</li>
+<li>負荷の高いシミュレーションで2倍以上の性能</li>
+</ul>
+<p>既存のプロジェクトは変更なしで動き続け、新しいAPIはスクリプトを書いて任意に導入する形です。
+Unity 7の後続のアップデートでは、Animatorのバックエンドを差し替えられるようにする予定とのことです。
+現時点では、本番での利用は推奨していないとしています。</p>
+<p>スレッドの返信では、Unityの担当者が以下のように回答しています。</p>
+<ul>
+<li><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/10">低レベルAPIは、Animatorの機能セットには制限されない</a></li>
+<li><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/11">7.0では状態の管理は開発者が担うが、ステートマシン全体を再現する必要はない</a></li>
+<li><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/11">従来のAnimationコンポーネントに近い単純なコンポーネントを低レベルAPIの上に作ると、はるかに高い性能が得られる</a></li>
+<li><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/11">Burstと併用するとステートレスかつ決定論的に動くため、Netcode for Entitiesに特に適するはず</a></li>
+<li><a href="https://discussions.unity.com/t/new-unity-animation-low-level-api-in-7-0/1743526/12">SkinnedMeshRendererのECS対応は、現時点では計画がない</a></li>
+</ul>
+<h3 id="meta-vr-glasses-how-would-you-design-for-a-new-category-of-device">Meta VR Glasses: How would you design for a new category of device?</h3>
+<p><a href="https://discussions.unity.com/t/meta-vr-glasses-how-would-you-design-for-a-new-category-of-device/1743586">Meta VR Glasses: How would you design for a new category of device? - XR - Unity Discussions</a></p>
+<p><a href="https://discussions.unity.com/t/unity-announces-day-one-support-for-meta-vr-glasses/1736824">Meta VR Glasses</a>向けのアプリ設計について、開発者の意見を募るディスカッションです。
+<a href="https://blog.yucchiy.com/project/unity-weekly/299/">299号</a>で取り上げたハードウェア構成についてのディスカッションに続くものです。</p>
+<p>以前のライブ配信で紹介した、Meta初のVRグラスは約100 gで、視野角は70°×66°、画素密度は36.67 PPD（pixels per degree）です。
+軽さと鮮明な文字表示は、文章中心の生産性用途や、映画、テレビ、スポーツの視聴に向く一方で、没入感のあるゲームには別の設計が必要になるかもしれないと述べています。
+そのうえで、以下の3点を質問しています。</p>
+<ul>
+<li>軽量で視野角70°の端末で没入感を生むには、どのような設計上の工夫が必要か</li>
+<li>36.7 PPDは、文字やUIの多いアプリの作り方をどう変えるか</li>
+<li>この端末に最も合うシナリオと利用者は何か</li>
+</ul>
+<h3 id="2d-graphics-in-unity-67-lts">2D Graphics in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/2d-graphics-in-unity-6-7-lts/1743693">2D Graphics in Unity 6.7 LTS - 2D Product Updates - Unity Discussions</a></p>
+<p>Unity 6.3 LTS以降に2Dグラフィックスへ追加された機能を、Unity 6.7 LTS向けにまとめたディスカッションです。</p>
+<ul>
+<li>Custom 2D render passes
+<ul>
+<li>C#で書いた<a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-urp/scriptable-renderer-features-2d/custom-render-pass-workflow-urp-2d">レンダーパス</a>を、<code>Universal2DResourceData</code>のテクスチャを使ってURPの2D Rendererのフレームループに注入でき、URPをフォークせずに独自のポストプロセスを作れるようになった</li>
+</ul>
+</li>
+<li>Custom 2D lights and shadow shapes
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.7/api/UnityEngine.Rendering.Universal.Light2DProvider.html"><code>Light2DProvider</code></a>と<a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.7/api/UnityEngine.Rendering.Universal.ShadowShape2DProvider.html"><code>ShadowShape2DProvider</code></a>で、独自のライトの種類と影の形状を定義できるようになった</li>
+</ul>
+</li>
+<li>Render Sprites without GameObjects
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/graphics/rendersprite"><code>RenderSprite</code></a>と<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/graphics/renderspriteinstanced"><code>RenderSpriteInstanced</code></a>でGameObjectを使わずにスプライトを描画できるようになった。こうして描画したスプライトも、2Dライト、Sprite Mask、SRP Batcherの対象になる</li>
+</ul>
+</li>
+<li>Per-renderer shader data
+<ul>
+<li>6.7で<a href="https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/renderer-shader-user-value/intro">Renderer Shader User Value（RSUV）</a>がSprite、SpriteShape、Tilemap、中間レンダラーに対応し、マテリアルを分けずにレンダラーごとの値を共有のシェーダーへ渡せるようになった</li>
+</ul>
+</li>
+<li>Rendering Layer support for 2D lights
+<ul>
+<li>2DライトがSorting Layerに加えてRendering Layerで対象を絞れるようになり、使わない2Dライトのシェーダーバリアントを除いてビルドを小さくできる</li>
+</ul>
+</li>
+<li>Shader stripping for 2D lights
+<ul>
+<li>除外できる2Dのシェーダーバリアントを増やし、ビルドサイズを減らした</li>
+</ul>
+</li>
+<li>Shadows on GPU-skinned sprites
+<ul>
+<li>GPUスキニングしたスプライトが2Dの影を落とせるようになった</li>
+</ul>
+</li>
+<li>Shader Graph for 2D lights and shadows
+<ul>
+<li>Shader Graphに<a href="https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp/light2d">Light 2D</a>と<a href="https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp/shadow2d">Shadow Caster 2D</a>のターゲットを追加し、色、影、ボリューメトリック、ディスプレイスメント、ソフトネスのポートを公開した</li>
+</ul>
+</li>
+<li>Custom materials on lights and shadow casters
+<ul>
+<li>Global以外の<a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-urp/2d-index/2d-light-custom-material">Light 2D</a>と<a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-urp/2d-index/2d-shadows/2d-shadow-custom-material"><code>ShadowCaster2D</code></a>に、カスタムシェーダー用のマテリアルを任意で設定できるようになった</li>
+<li>影のジオメトリの生成を差し替えられる仕組みも追加し、長さが有限のソフトシャドウを生成する処理を同梱した</li>
+</ul>
+</li>
+</ul>
+<h3 id="2d-physics-core-in-unity-67-lts">2D Physics Core in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/2d-physics-core-in-unity-6-7-lts/1743695">2D Physics Core in Unity 6.7 LTS - 2D Product Updates - Unity Discussions</a></p>
+<p>Unity 6.3 LTS以降の2D Physics Coreの変更をUnity 6.7 LTS向けにまとめたディスカッションです。</p>
+<ul>
+<li>2D Physics Core
+<ul>
+<li>Unity 6.3の低レベルAPIを<code>PhysicsCore2D</code>に改名し、<code>Unity.U2D.Physics</code>名前空間に移動した</li>
+<li>専用のProject Settingsを持ち、3D空間の任意の角度でのシミュレーション、最大1024個（従来は128個）のワールド、コンタクトフィルターと無視フィルター、オブジェクトの所有権に対応する</li>
+<li>従来のPhysics 2Dモジュールを無効にして、メモリとビルドサイズを節約できるようになった。詳細は<a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-physics-api">2D Physics with 2D Physics Core</a>で確認できる</li>
+</ul>
+</li>
+<li>2D Physics Core components
+<ul>
+<li><code>com.unity.2d.physics</code>パッケージのPose、Area、Constraintコンポーネントで、GameObjectとコンポーネントのワークフローで物理シーンを組めるようになった</li>
+<li>これらのコンポーネントは、Rigidbody 2DやCollider 2Dとは作用しない</li>
+<li>Goldmetal Kimさんの発表資料<a href="https://docs.google.com/presentation/d/1rf1WQDu7I8P9VECBbmMQ8POZWfdmBI8OeBX2rB-8CFM/edit">Creating New 2D Gaming Experiences with Physics Core 2D</a>を紹介している</li>
+</ul>
+</li>
+<li>Deeper simulation control
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unity/u2d/physics/physicsworld/statehash">ワールドの状態のハッシュ</a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unity/u2d/physics/physicsshape/precontactcallbacks">接触前のコールバック</a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unity/u2d/physics/physicsworld/explosiondefinition">爆発の制御</a>、名前付きのワールド、オブジェクトごとの描画先、高速化した接触ソルバー、跳ね返りの挙動の作り直しなどを含む</li>
+<li>決定論の検証や、接触の解決前の介入、デバッグがしやすくなった</li>
+</ul>
+</li>
+<li>Improved Custom Physics Outline for sprites
+<ul>
+<li>Sprite Editorウィンドウの<a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/sprite/sprite-editor-window-reference/custom-physics-shape-editor-reference">Custom Physics Outline</a>（旧Custom Physics Shape）の輪郭生成を改善し、衝突用の輪郭がスプライトの形により正確に沿うようになった</li>
+</ul>
+</li>
+<li>Bunny Blitz Physics sample project
+<ul>
+<li>マルチスレッドの物理、破壊できるTilemap、複数のワールド、浮力を示す公式サンプルで、<a href="https://assetstore.unity.com/packages/templates/packs/bunny-blitz-2d-physics-core-sample-project-426130">Unity Asset Store</a>から入手できる。解説のディスカッションは<a href="https://blog.yucchiy.com/project/unity-weekly/299/">299号</a>で取り上げた</li>
+</ul>
+</li>
+<li>2D Physics Examples - Now with component samples in “The Workshop”
+<ul>
+<li><a href="https://github.com/Unity-Technologies/PhysicsExamples2D">2D Physics Examples</a>のリポジトリに、Physics Pose、Physics Area、Physics Constraintコンポーネントで作った例を集めたプロジェクト<a href="https://github.com/Unity-Technologies/PhysicsExamples2D/tree/master/Workshop">The Workshop</a>を追加した</li>
+</ul>
+</li>
+</ul>
+<h3 id="2d-profilers-in-unity-67-lts">2D Profilers in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/2d-profilers-in-unity-6-7-lts/1743696">2D Profilers in Unity 6.7 LTS - 2D Product Updates - Unity Discussions</a></p>
+<p>Unity 6.7 LTSで使える、2Dの各サブシステム向けのProfilerモジュールを紹介するディスカッションです。</p>
+<ul>
+<li>2D Profiler
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/sprite/profiler-2d">スプライトとアトラス向けのモジュール</a>で、各フレームで描画したスプライトの数と使ったアトラスをリアルタイムに表示し、無駄の多いアトラスを見つけられる</li>
+</ul>
+</li>
+<li>2D Tilemap Profiler
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/tilemaps/reference/tilemap-profiler-module">Tilemap向けのモジュール</a>で、描画されたTilemapと、描画、更新、衝突にかかった時間を追跡する</li>
+</ul>
+</li>
+<li>2D Graphics Profiler
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-urp/2d-index/2d-graphics-profiler-module-reference">URPの2Dグラフィックス向けのモジュール</a>で、2Dライト、影、ライトのバッチ、テクスチャ、法線マップを扱い、ライティングが重い原因を調べられる</li>
+</ul>
+</li>
+<li>2D Animation Profiler
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.2d.animation@17.0/manual/Animation2DProfilerModule.html">2D Animation向けのモジュール</a>で、アニメーションするキャラクターの性能と変形の指標を表示する</li>
+</ul>
+</li>
+<li>Physics Core 2D Profiler
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/2d-physics-api/profiler-module-reference">2D Physics Core向けのモジュール</a>で、シミュレーションの時間を一貫した階層で表示する</li>
+</ul>
+</li>
+</ul>
+<h3 id="tilemaps-in-unity-67-lts">Tilemaps in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/tilemaps-in-unity-6-7-lts/1743697">Tilemaps in Unity 6.7 LTS - 2D Product Updates - Unity Discussions</a></p>
+<p>Unity 6.3 LTS以降のTilemapの変更をUnity 6.7 LTS向けにまとめたディスカッションです。</p>
+<ul>
+<li>Tilemaps that work with jobs and Burst
+<ul>
+<li>Tilemapのデータ構造を作り直して<a href="https://docs.unity3d.com/Packages/com.unity.2d.tilemap.extras@10.0/manual/EntityTiles-landing.html"><code>EntityIDTile</code></a>を追加し、Tilemapの処理をJobやBurstでコンパイルしたコードから実行できるようにした</li>
+<li>Tilemap全体の処理も高速になった</li>
+</ul>
+</li>
+<li>Tilemap APIs with native containers
+<ul>
+<li>アロケーターを受け取る<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/tilemaps/tilemap/gettiles"><code>GetTiles</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/tilemaps/tilemap/getusedtiles"><code>GetUsedTiles</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/tilemaps/tilemap/getusedsprites"><code>GetUsedSprites</code></a>のオーバーロードと、ネイティブバッファーを受け取る<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/tilemaps/tilemap/settiles"><code>SetTiles</code></a>を追加した</li>
+<li>タイルの設定の高速化と合わせて、大きなTilemapを少ないガベージで速く読み書きできるようになった</li>
+</ul>
+</li>
+<li>Tile Palette upgrades
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/manual/unity2d/tilemaps/create-tile-palette/tile-palette-editor-reference">Tile Palette</a>でTilemapを名前で絞り込めるほか、ブラシとパレットをアクティブなTilemapに連動できるようになった</li>
+<li>Flood Fillの範囲のプレビューと上限の設定、Sceneビューでのブラシ名の表示に対応した</li>
+<li>レイヤーを切り替えても、ブラシを選び直す必要がなくなった</li>
+</ul>
+</li>
+<li>Tilemap chunk debugging
+<ul>
+<li>Editor Diagnosticsの表示で、SceneビューにTilemapのチャンクを描画できるようになった</li>
+</ul>
+</li>
+</ul>
+<h3 id="2d-animation--2d-art-pipeline-in-unity-67-lts">2D Animation &#x26; 2D Art Pipeline in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/2d-animation-2d-art-pipeline-in-unity-6-7-lts/1743698">2D Animation &#x26; 2D Art Pipeline in Unity 6.7 LTS - 2D Product Updates - Unity Discussions</a></p>
+<p>Unity 6.3 LTS以降の、2D Animationと2Dアートのパイプラインの変更をUnity 6.7 LTS向けにまとめたディスカッションです。</p>
+<ul>
+<li>Runtime sprite atlases
+<ul>
+<li><a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/u2d/spriteatlasmanager/createspriteatlas"><code>SpriteAtlasManager.CreateSpriteAtlas</code></a>で、ダウンロードしたスプライトやユーザーが作ったスプライトを実行中にアトラスへまとめられるようになった</li>
+</ul>
+</li>
+<li>BlendShape APIs for Sprites
+<ul>
+<li>スプライト向けの<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/sprite">BlendShape API</a>を追加した。FFD風の変形を実現するための下地で、ボーンだけでは難しい曲げや潰しをツールから行えるようにする</li>
+</ul>
+</li>
+<li>Skinning Editor Quality-of-Life
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.2d.animation@17.0/manual/SkinEdToolsShortcuts.html">Skinning Editor</a>にホバー時のハイライトと、ズームの上限の調整を追加した</li>
+<li>元ファイル由来のスプライトデータに編集保護を設け、PSDやAsepriteのファイルから取り込んだ変更を誤って上書きしにくくした</li>
+</ul>
+</li>
+<li>Bone Overlay in the Scene View
+<ul>
+<li>Sceneビューに、アクターのボーンを色分けする<a href="https://docs.unity3d.com/Packages/com.unity.2d.animation@17.0/manual/BoneOverlay.html">Bone overlay</a>を追加した</li>
+</ul>
+</li>
+<li>Delaunay Subdivision for Sprites
+<ul>
+<li>スプライトの<a href="https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/textures/textures-reference/texture-type-sprite">新しいメッシュ生成方法</a>で、メッシュを輪郭に沿わせて、透明な領域とオーバードローを減らす</li>
+</ul>
+</li>
+</ul>
+<h3 id="ugui-in-unity-67-lts">uGUI in Unity 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/ugui-in-unity-6-7-lts/1743699">uGUI in Unity 6.7 LTS - UI Product Updates - Unity Discussions</a></p>
+<p>Unity 6.3 LTS以降のuGUIとTextMesh Proの変更をUnity 6.7 LTS向けにまとめたディスカッションです。</p>
+<ul>
+<li>Safe Area component
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/manual/script-SafeArea.html">Safe Area</a>コンポーネントで、カットアウト、角丸、システムの領域を避けてUIを配置できるようになった</li>
+<li>選んだ辺に余白を付けられ、画面を回転しても余白が追従する</li>
+<li>中央寄せを保つために、反対側の辺にも余白を付けられる</li>
+</ul>
+</li>
+<li>Maximum sizes for layouts
+<ul>
+<li>Layout Elementに<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/manual/script-LayoutElement.html">Max WidthとMax Height</a>、<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/manual/script-ContentSizeFitter.html">Content Size Fitter</a>にClampedモードを追加した</li>
+<li>Horizontal、Vertical、GridのLayout Groupは、この上限に従う</li>
+</ul>
+</li>
+<li>Right-to-left and complex scripts in TextMesh Pro (experimental)
+<ul>
+<li>TextMesh Proで、アラビア語、ヘブライ語、ヒンディー語などの複雑な文字体系と、左右の書字方向が混在するテキストを正しく扱えるようになった</li>
+<li>6.7では実験的機能で、テキストごとのExtra Settingsか、Project Settings > TextMesh ProのUse Advanced Textで有効にする</li>
+</ul>
+</li>
+<li>Raycast Receiver component
+<ul>
+<li>透明なImageの代わりにクリックやタップを受けられる、何も描画しない<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/manual/script-RaycastReceiver.html">Raycast Receiver</a>を追加した</li>
+</ul>
+</li>
+<li>RectTransform helpers
+<ul>
+<li>矩形を別の矩形の内側に収める<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/fitinsidecoplanarrecttransform"><code>FitInsideCoplanarRectTransform</code></a>のほか、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/getworldrect"><code>GetWorldRect</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/contains"><code>Contains</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/setanchors"><code>SetAnchors</code></a>、<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/getlocaltop"><code>GetLocalTop</code></a>や<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/setlocaltop"><code>SetLocalTop</code></a>などの辺を扱うメソッドを追加した</li>
+</ul>
+</li>
+<li>Faster UI with no changes on your side
+<ul>
+<li>内容を変えずに動くCanvasはバッチを作り直さなくなり、Image、Outline、Shadowのメッシュ生成も軽くなった</li>
+<li>Selectableの色の遷移はまとめて更新し、プレイヤーでOn Demand Renderingを使う場合は描画しないフレームのバッチ処理を省く（<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/canvas/batchinginterval"><code>Canvas.batchingInterval</code></a>）</li>
+</ul>
+</li>
+<li>Fewer workarounds in your UI scripts
+<ul>
+<li>TextMesh Proの<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/TMPro.TMP_Text.html#TMPro_TMP_Text_SetText_System_ReadOnlySpan_System_Char__"><code>SetText</code></a>が<code>ReadOnlySpan&#x3C;char></code>を、RectTransformの<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/getlocalcorners"><code>GetLocalCorners()</code></a>と<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransform/getworldcorners"><code>GetWorldCorners()</code></a>がspanを受け取るようになった</li>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/UnityEngine.UI.LayoutGroup.html#UnityEngine_UI_LayoutGroup_WaitForLayoutAsync_System_Threading_CancellationToken_"><code>LayoutGroup.WaitForLayoutAsync()</code></a>で、スクリプトからレイアウトの完了を待てるようになった</li>
+<li>Selectableの<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/UnityEngine.UI.Selectable.html#UnityEngine_UI_Selectable_IsPressed"><code>IsPressed()</code></a>と<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/UnityEngine.UI.Selectable.html#UnityEngine_UI_Selectable_IsHighlighted"><code>IsHighlighted()</code></a>が公開になった</li>
+<li>GridLayoutGroupの<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/UnityEngine.UI.GridLayoutGroup.html#UnityEngine_UI_GridLayoutGroup_generatedRowCount"><code>generatedRowCount</code></a>と<a href="https://docs.unity3d.com/Packages/com.unity.ugui@2.7/api/UnityEngine.UI.GridLayoutGroup.html#UnityEngine_UI_GridLayoutGroup_generatedColumnCount"><code>generatedColumnCount</code></a>でレイアウト後の行数と列数を取得できるようになった</li>
+</ul>
+</li>
+</ul>
+<h3 id="apple-swift-xcode-project-type-is-production-ready-in-67-lts">[Apple] Swift Xcode project type is production ready in 6.7 LTS</h3>
+<p><a href="https://discussions.unity.com/t/apple-swift-xcode-project-type-is-production-ready-in-6-7-lts/1743710">[Apple] Swift Xcode project type is production ready in 6.7 LTS - Mobile - Unity Discussions</a></p>
+<p>Unity 6.7 LTSで、iOS、iPadOS、tvOS向けの<a href="https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-developing/ios-swift-xcode-project-type/ios-introducing-swift">Swift Xcodeプロジェクト形式</a>が実験的機能でなくなったことを案内するディスカッションです。
+UnityエンジンとAppleのプラットフォームをつなぐ層を、Swiftで作り直したものです。
+6.5と6.6でのフィードバックを受けて公開APIを確定し、従来のObjective-Cの層と機能が同等になったため、本番での利用を推奨すると説明しています。</p>
+<ul>
+<li>If you are a game developer
+<ul>
+<li>6.7以降の本番のタイトルでの利用を勧めており、<a href="https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-developing/ios-swift-xcode-project-type/ios-migrate-swift-project-type">移行ガイド</a>を用意している</li>
+<li>Firebase SDKとLevelPlayのプラグインは対応済みで、未対応のプラグインがあればメンテナーに伝えるよう求めている</li>
+<li>Unity as a Libraryへの対応は、7.xの後続のリリースで提供する</li>
+</ul>
+</li>
+<li>If you are a plug-in maintainer
+<ul>
+<li>移行ガイドと<a href="https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/iphone/ios-developing/ios-swift-xcode-project-type/ios-swift-api-reference">API</a>を用意しており、一つのプラグインで両方のプロジェクト形式に対応できる</li>
+<li>新しい主要なインターフェース<code>UnityPlayer</code>が<code>UnityAppController</code>の多くを置き換え、ライフサイクルのイベントは<code>NotificationCenter</code>で通知する</li>
+</ul>
+</li>
+<li>Future plans
+<ul>
+<li>暫定の予定として、2026年12月の6.7 LTSで本番利用を推奨し、2027年初めの7.0で新規プロジェクトの既定にする</li>
+<li>2027年中の7.xで全プロジェクトに推奨し、Objective-Cのプロジェクト形式の非推奨化を検討する</li>
+</ul>
+</li>
+</ul>
+<h3 id="matchmaking-leaderboards-lobby-and-friends-are-now-free">Matchmaking, Leaderboards, Lobby and Friends are now free</h3>
+<p><a href="https://discussions.unity.com/t/matchmaking-leaderboards-lobby-and-friends-are-now-free/1743742">Matchmaking, Leaderboards, Lobby and Friends are now free - Multiplayer &#x26; Networking - Unity Discussions</a></p>
+<p>Unity Gaming ServicesのMatchmaking、Leaderboards、Lobby、Friendsが、フェアユースの範囲で無料になったことを告知する、2026年12月10日のディスカッションです。
+投稿にはフェアユースの具体的な条件は書かれておらず、料金は更新された<a href="https://unity.com/products/gaming-services/pricing">UGS Pricing</a>のページで確認するよう案内しています。</p>
+<h3 id="how-do-you-manage-the-assetbundle-cache-input-wanted-for-content-directory-distribution">How do you manage the AssetBundle cache? Input wanted for content directory distribution</h3>
+<p><a href="https://discussions.unity.com/t/how-do-you-manage-the-assetbundle-cache-input-wanted-for-content-directory-distribution/1742150/7">How do you manage the AssetBundle cache? Input wanted for content directory distribution - Content Directories - Unity Discussions</a></p>
+<p>Content Directoriesのダウンロードとキャッシュの機能を開発するにあたり、AssetBundleキャッシュの管理方法を募るディスカッションへの返信です。
+元のディスカッションでは、Addressablesの有無を問わず、現在の<a href="https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/caching"><code>Caching</code></a>の使い方や、回避策が必要だった点を尋ねています。
+この返信は元はユーザーの投稿で、アカウントの問題で消えたため、Unityの担当者が本文を再投稿しています。</p>
+<ul>
+<li>古いバージョンを消しても、他のバージョンと共有するパックの容量は空かないため、削除とパックファイルのコンパクションを分けて扱う</li>
+<li>コンテンツのハッシュからパック内の位置を引けるようにキャッシュを内容アドレス化し、変更のないコンテンツは再ダウンロードせずに再利用する</li>
+<li>新しいコンテンツのダウンロードと検証が終わるまで古いマニフェストを有効にしておき、更新が中断しても古いバージョンが動くようにする</li>
+<li>削除は固定、必須の依存、任意、破棄可能といった優先度のグループ単位で行い、LRUはグループ内だけで使う</li>
+<li>コンパクションはI/Oの予算を設けて中断と再開ができる段階的な処理にし、特にモバイルでのフレーム時間のスパイクを避ける</li>
+<li>パックの物理サイズと有効なコンテンツ量、回収できる容量、固定や参照中のコンテンツ、更新やコンパクションに必要な一時領域、ダウンロード量と再利用量を統計として公開する</li>
+<li>ダウンロードしたコンテンツは、有効にする前に整合性を検証する</li>
+</ul>
+<p>返信の最後では、パックを不変にしてマニフェストの世代を切り替えるのか、既存のパックを書き換えるのかを尋ねています。</p>
+<h2 id="articles">Articles</h2>
+<h3 id="unitycoreclr-が来るのでc-14--net-10-までに増えた機能をおさらいする">Unity：CoreCLR が来るので、C# 14 / .NET 10 までに増えた機能をおさらいする</h3>
+<p><a href="https://zenn.dev/ruccho/articles/unity-coreclr-features">Unity：CoreCLR が来るので、C# 14 / .NET 10 までに増えた機能をおさらいする - Zenn</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の7日目の記事です。</p>
+<p>Unity 7000.0.0a22でC# 14と.NET 10のコードをコンパイルできるようになったことを受け、C# 10〜14と.NET 5〜10で増えた機能をゲーム開発の視点で紹介しています。
+file-scoped namespaceやコレクション式、<code>params ReadOnlySpan&#x3C;T></code>、<code>CollectionsMarshal.AsSpan</code>、エディター拡張で使える<code>UnsafeAccessorTypeAttribute</code>などを取り上げています。
+Unity 6以前もサポートするコードでは、これらの機能を使えない点にも触れています。</p>
+<h3 id="unity-ai-assistant-を導入する">[Unity] AI Assistant を導入する</h3>
+<p><a href="https://qiita.com/ELIXIR/items/560defde7864c2b7566b">[Unity] AI Assistant を導入する - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の8日目の記事です。</p>
+<p>古いバージョンから上げたプロジェクトでUnity AI Assistantが使えない場合に、<code>com.unity.ai.assistant</code>を名前で指定して導入する手順を紹介しています。
+Project SettingsのAI > IntegrationsからAIサービスを設定し、接続を確かめるまでを画像で示しています。</p>
+<h3 id="unityでビルドし直さずにvr実機のmipmapをリアルタイムに調整する">Unityでビルドし直さずにVR実機のMipMapをリアルタイムに調整する</h3>
+<p><a href="https://qiita.com/NightOwl/items/858e750c662b466ad2f2">Unityでビルドし直さずにVR実機のMipMapをリアルタイムに調整する - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の9日目の記事です。</p>
+<p>この記事の著者が開発した<a href="https://github.com/tomoyuki710/RuntimeTextureTuner">Runtime Texture Tuner</a>を紹介しています。
+HMDをかぶったままテクスチャのMip Map Bias、Aniso Level、Filter Modeを変えて見比べ、決めた値をJSONで持ち帰って<code>TextureImporter</code>に反映できるツールです。
+調整用の機能は専用のスクリプト定義シンボルを付けたビルドだけに含まれ、実機向けのビルドは調整用と確認用の2回で済むとしています。</p>
+<h3 id="aiにunity開発を爆走させるための100の準備">AIにUnity開発を爆走させるための100の準備</h3>
+<p><a href="https://qiita.com/muo_jp/items/425847ec235aa3a06225">AIにUnity開発を爆走させるための100の準備 - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の10日目の記事です。</p>
+<p>Unity製の英会話アプリfondiで、開発をAI前提に移すために進めた取り組みを時系列で振り返っています。
+CoreCLRベースでのC#のコンパイルとテストランナーの整備、UniRxからR3への移行、headlessのLinuxでのuGUIとUI Toolkitのレイアウト検証、実機の自動QAなどを、やったこと、やめたこと、チームに共有したことに分けて書いています。</p>
+<h3 id="unity-66-で-development_build-が非推奨になった話managed-code-variant-で何が変わるか">Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか</h3>
+<p><a href="https://blog.yucchiy.com/2026/12/unity66-managed-code-variant">Unity 6.6 で DEVELOPMENT_BUILD が非推奨になった話：Managed Code Variant で何が変わるか - Yucchiy’s Note</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の11日目の記事です。</p>
+<p>Unity 6.6で追加されたManaged Code Variantと、非推奨になった<code>DEVELOPMENT_BUILD</code>と<code>UNITY_64</code>の扱いをまとめています。
+Development Buildを有効にしただけでは<code>UNITY_ENABLE_CHECKS</code>が定義されず、Rendering Debuggerなどが含まれなくなることを、実際に確かめています。</p>
+<h3 id="unity-で信頼できる性能比較を手軽に行うためにベンチマーク-cliunibenchを試作した">Unity で信頼できる性能比較を手軽に行うために、ベンチマーク CLI「UniBench」を試作した</h3>
+<p><a href="https://zenn.dev/aakei/articles/unity-player-benchmarks">Unity で信頼できる性能比較を手軽に行うために、ベンチマーク CLI「UniBench」を試作した - Zenn</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の12日目の記事です。</p>
+<p>この記事の著者が試作した<a href="https://github.com/akeit0/UniBench">UniBench</a>を紹介しています。
+BenchmarkDotNetのように、プレイヤーのビルドから計測、比較までをターミナルで済ませるCLIです。
+公式のPerformance Testingとの比較に加え、Burst Inspectorを呼び出してARM64の命令や、ベクトル化されなかった理由を取り出す例も載せています。</p>
+<h3 id="unityのxr-interaction-toolkit-3-のテレポートを改造してシフト移動ダッシュ移動を実装する">UnityのXR Interaction Toolkit 3 のテレポートを改造して「シフト移動（ダッシュ移動）」を実装する</h3>
+<p><a href="https://qiita.com/NightOwl/items/e77ce66f5c31f5f2b552">UnityのXR Interaction Toolkit 3 のテレポートを改造して「シフト移動（ダッシュ移動）」を実装する - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>の13日目の記事です。</p>
+<p>XRI 3.xの<code>TeleportationProvider</code>を継承し、テレポートを0.2〜0.3秒の等速のスライドに変える実装を紹介しています。
+行き先の決定には既存の仕組みをそのまま使い、回転は一度だけ適用し、ビネットには<code>TunnelingVignetteController</code>を使うという、酔いを抑えるための方針も示しています。</p>
+<h3 id="unity-アプリからのメール送信-mailkit">Unity アプリからのメール送信 (MailKit)</h3>
+<p><a href="https://qiita.com/tetr4lab/items/ce28d81b69c12e978534">Unity アプリからのメール送信 (MailKit) - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/unity">Unity Advent Calendar 2026</a>のシリーズ2の7日目の記事です。</p>
+<p>サーバーに置いたCGIが悪用されたことから、モバイルアプリからのメール送信をMailKitに置き換えた事例を紹介しています。
+Unity 6000.3.29f1でNuGetForUnityからMailKitを導入し、SMTPで送信するコンポーネントをエディターとAndroidで試した結果を紹介しています。</p>
+<h3 id="呪術廻戦-ファントムパレードシネマティックシーンの3d対応-spineと3dキャラクターをなじませるまで">『呪術廻戦 ファントムパレード』シネマティックシーンの3D対応 <del>Spineと3Dキャラクターをなじませるまで</del></h3>
+<p><a href="https://tech.sumzap.co.jp/entry/3d-cinematic-scene-in-jujutsuphanpara">『呪術廻戦 ファントムパレード』シネマティックシーンの3D対応 <del>Spineと3Dキャラクターをなじませるまで</del> - Sumzap Engineering Blog</a></p>
+<p>『呪術廻戦 ファントムパレード』で、Spineの2Dキャラクターが中心だったシネマティックシーンに、3Dキャラクターを取り入れた取り組みを紹介しています。
+Unity 6とURP 17をもとにした社内のカスタムURPで、2D向けのポストエフェクトを透視投影に対応させ、Spine用の色調整パラメーターで2Dと3Dの色味をそろえています。
+3D用のシェーダーに加えた疑似リムライトや、手前と奥のブラーへの対応、背面法のアウトライン、実機でだけ3Dキャラクターが黒く塗りつぶされた不具合の原因と対処もまとめています。</p>
+<h3 id="unity-で-os-のステータスバーを出したまま全画面に描くios--androidunity-67">Unity で OS のステータスバーを出したまま全画面に描く（iOS / Android、Unity 6.7）</h3>
+<p><a href="https://zenn.dev/michikusa_log/articles/unity-status-bar-overlay">Unity で OS のステータスバーを出したまま全画面に描く（iOS / Android、Unity 6.7） - Zenn</a></p>
+<p>Unity 6.7のiOSとAndroidで、OSのステータスバーを表示したまま、その裏までアプリを全画面に描く方法を解説しています。
+iOSではネイティブプラグインで<code>UnityViewControllerBase</code>の<code>preferredStatusBarStyle</code>を差し替え、背景に合わせてステータスバーの文字色を切り替えています。
+Androidでは、Unity 6.6までは描画領域がバーの下に縮むため、Unity 6.7のSystem Barsの設定でバーの裏に描き、文字色を<code>AndroidWindowInsets.SetAppearance</code>で切り替えています。</p>
+<h3 id="unityunity-67-で追加された-surface-cache-gi-で間接光をリアルタイムに計算する">【Unity】Unity 6.7 で追加された Surface Cache GI で間接光をリアルタイムに計算する</h3>
+<p><a href="https://light11.hatenadiary.com/entry/2026/12/11/130930">【Unity】Unity 6.7 で追加された Surface Cache GI で間接光をリアルタイムに計算する - LIGHT11</a></p>
+<p>Unity 6.7で追加された<a href="https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmapping/surface-cache-gi-introduction">Surface Cache GI</a>で、床や壁で跳ね返る間接光をベイクせずにリアルタイムに計算する方法を解説しています。
+カメラ周辺の面をパッチに分けて光をキャッシュし、複数フレームで平均する仕組みと、URPのRenderer FeatureとVolumeのLightingオーバーライドでの設定手順を紹介しています。
+半透明のマテリアルが光を受けないことや、鏡面反射を作らないこと、メモリの消費が大きいことも、苦手な点として挙げています。</p>
+<h3 id="unity開発者はcオレオレアナライザーを作ろう">Unity開発者はC#オレオレアナライザーを作ろう</h3>
+<p><a href="https://zenn.dev/void2610/articles/csharp-analyzer-26y02m12d">Unity開発者はC#オレオレアナライザーを作ろう - Zenn</a></p>
+<p>AIが生成したコードやチーム内でのコードスタイルのばらつきを背景に、Roslynで独自のアナライザーを作る方法を紹介しています。
+検出を行う<code>DiagnosticAnalyzer</code>と自動修正を行う<code>CodeFixProvider</code>の実装例に加え、netstandard2.0を対象にしたプロジェクト構成や.editorconfigでの設定もまとめています。
+この記事の著者がUnity向けに実装した10個のルールは、<a href="https://github.com/void2610/unity-coding-standards">unity-coding-standards</a>として公開されています。</p>
+<h3 id="unityの公式マニュアルとスクリプトリファレンスがリニューアルされドメインもdocsunitycomに変わった2026年秋">Unityの公式マニュアルとスクリプトリファレンスがリニューアルされ、ドメインもdocs.unity.comに変わった【2026年秋】</h3>
+<p><a href="https://qiita.com/RyotaMurohoshi/items/5700c41f4f02a878c137">Unityの公式マニュアルとスクリプトリファレンスがリニューアルされ、ドメインもdocs.unity.comに変わった【2026年秋】 - Qiita</a></p>
+<p>2026年秋に行われた、Unityの公式マニュアルとスクリプトリファレンスのリニューアルを紹介しています。
+ドメインが<code>docs.unity3d.com</code>から<code>docs.unity.com</code>に変わり、ダークモードや作り直された検索、スクリプトリファレンスでの型、名前空間、アセンブリの表示が加わったとしています。
+URLの末尾に<code>.md</code>を付けてMarkdownで取得する方法や<code>llms.txt</code>など、AIに読ませやすくなった点もまとめています。</p>
+<h3 id="unity-で-google-play-games-services-の-game-stats-を導入する">Unity で Google Play Games Services の Game Stats を導入する</h3>
+<p><a href="https://zenn.dev/kozu_pid/articles/b7e36bc5387b17">Unity で Google Play Games Services の Game Stats を導入する - Zenn</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/applibot">Applibot Advent Calendar 2026</a>の11日目の記事です。</p>
+<p>Google Play Games plugin for Unity 2.2.1でGame Statsを導入する流れを、Play Consoleの設定からイベントの送信まで説明しています。
+導入後に古いGMSの端末でクラッシュした原因として、依存関係の解決で選ばれた<code>androidx.core</code>のバージョンが古かったことを挙げています。
+依存関係の確認方法も、チェックリストにまとめています。</p>
+<h3 id="unityhoudiniblenderで1つのopenusd-stageを往復編集する">Unity・Houdini・Blenderで1つのOpenUSD Stageを往復編集する</h3>
+<p><a href="https://qiita.com/natane/items/466e0999a8b70b5dab61">Unity・Houdini・Blenderで1つのOpenUSD Stageを往復編集する - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/qualiarts">QualiArts Advent Calendar 2026</a>の9日目の記事です。</p>
+<p>一つのUSD Stageを、Unity、Houdini、Blenderで順に編集し、開いたままのUnityで読み直すまでの一周を試した結果を紹介しています。
+入口の位置は<code>entrance.usda</code>、アーチの形は<code>arch.usda</code>と、ツールごとに触るファイルを分けると、配置と材質が保たれたと報告しています。</p>
+<h3 id="unityで音声に耳で聞こえないウォーターマークを埋め込んでみる">Unityで音声に耳で聞こえないウォーターマークを埋め込んでみる</h3>
+<p><a href="https://qiita.com/thammin/items/28c62b1ecb118d0366e5">Unityで音声に耳で聞こえないウォーターマークを埋め込んでみる - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/qualiarts">QualiArts Advent Calendar 2026</a>の7日目の記事です。</p>
+<p>2022年の画像版の続編で、ウェーブレット変換と離散コサイン変換を使い、音声の0〜5.5 kHzの帯域にテキストやQRコードを埋め込む実験を紹介しています。
+値を目盛りに合わせるSTDM方式に変えると、AAC 64 kbpsに圧縮した後のエラーが50%から0.4%に減ったと報告しています。</p>
+<h3 id="アニメのような動きを目指してunityでコマ落としを見比べてみた">アニメのような動きを目指して、Unityでコマ落としを見比べてみた</h3>
+<p><a href="https://qiita.com/kamioka-zap/items/f532d4566fa512b41f53">アニメのような動きを目指して、Unityでコマ落としを見比べてみた - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/sumzap">サムザップ Advent Calendar 2026</a>の7日目の記事です。</p>
+<p>ダンスのアニメーションで、再生時刻を1/12秒と1/8秒の間隔に切り下げるコマ落としと、アニメーションカーブのConstant化を、通常の再生と並べて比較しています。
+<code>AnimationClipPlayable</code>に時刻を渡して<code>PlayableGraph</code>を手動で評価する実装と、物理で動く髪を止める処理も紹介しています。</p>
+<h3 id="google-antigravity--unity-cli-スキル導入編">Google Antigravity ＋ Unity CLI 〜スキル導入編〜</h3>
+<p><a href="https://qiita.com/kerimeka/items/9c0b52338174f4cd6c2e">Google Antigravity ＋ Unity CLI 〜スキル導入編〜 - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/ponos">ポノス Advent Calendar 2026</a>の7日目の記事です。</p>
+<p>環境構築を扱った前回の記事の続編で、AntigravityのAgent Skillsを使い、UnityのC#コードのレビューを<code>/code-review-unity</code>で呼べるスキルを作る手順を紹介しています。
+<code>.agents/skills/</code>に<code>SKILL.md</code>を置き、<code>disable-model-invocation: true</code>で明示的に呼んだ時だけ動かす設定も説明しています。</p>
+<h3 id="unite-tokyo-2026に参加したのでお気に入りセッションを紹介します">Unite Tokyo 2026に参加したのでお気に入りセッションを紹介します</h3>
+<p><a href="https://qiita.com/SuguruHasegawa/items/ba835e10750c015714a9">Unite Tokyo 2026に参加したのでお気に入りセッションを紹介します - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/furyu">フリュー Advent Calendar 2026</a>の8日目の記事です。</p>
+<p>Unite Tokyo 2026の参加記で、セッション「Unity 7が来る前に：CoreCLR 移行の仕組みと実践」を紹介しています。
+CoreCLRでエディターのコードを常駐するDefault ALCに、ユーザーのコードをアンロードできるUser ALCに分けて読み込む仕組みを解説しています。
+あわせて、Unity 2022.3 LTSから7.0まで、バージョンごとに変更を分けて移行を検証する進め方もまとめています。</p>
+<h3 id="ライトベイクは片面ポリゴンでトラブル">ライトベイクは片面ポリゴンでトラブル</h3>
+<p><a href="https://tabibito18.hateblo.jp/entry/2026/10/17/093743">ライトベイクは片面ポリゴンでトラブル - tabibito18’s diary</a></p>
+<p><a href="https://adventar.org/calendars/13496">Cluster Advent Calendar 2026</a>の8日目の記事です。</p>
+<p>ライトベイクで、片面ポリゴンや重なったポリゴンの影がぼやける原因を、Texel Validityの表示で調べた内容をまとめています。
+マテリアルの「Double Sided Global Illumination」を有効にすると解消した事例を、植物のアセットの例とあわせて紹介しています。</p>
+<h3 id="unity--meta-questヘッドセットを外さずにデバッグできるimmersive-debugger入門">【Unity × Meta Quest】ヘッドセットを外さずにデバッグできる「Immersive Debugger」入門</h3>
+<p><a href="https://qiita.com/Kenty1003/items/f87961c660d172774857">【Unity × Meta Quest】ヘッドセットを外さずにデバッグできる「Immersive Debugger」入門 - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/iwakenlab">Iwaken Lab. Advent Calendar 2026</a>の7日目の記事です。</p>
+<p>Meta XR Core SDKに含まれるImmersive Debuggerで、Questをかぶったままアプリのログやシーンのヒエラルキーを見る手順を紹介しています。
+Project Setup ToolとBuilding Blocksで準備し、Immersive DebuggerのEnableとDisplay at Start-upをオンにするまでを説明しています。</p>
+<h3 id="自作のunityプログラムをunitycliから叩きたい">自作のUnityプログラムをUnityCLIから叩きたい！</h3>
+<p><a href="https://qiita.com/Kuni29292/items/e474e85ffd73a8da1dbd">自作のUnityプログラムをUnityCLIから叩きたい！ - Qiita</a></p>
+<p><a href="https://qiita.com/advent-calendar/2026/iwakenlab">Iwaken Lab. Advent Calendar 2026</a>の9日目の記事です。</p>
+<p>Unity CLI 1.0.0とPipelineパッケージ1.0.1を使い、起動中のUnity Editorに自作のコマンドを追加する手順を紹介しています。
+<code>CliCommand</code>アトリビュートを付けるだけで、既存のエディター拡張をCLIから呼べるようになったとしています。</p> </article> <hr class="my-8 border-dashed"> <ul class="my-4 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-4" href="/tags/unity-weekly" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity Weekly </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-5" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li> </ul> <div class="flex items-center gap-1 flex-col md:items-start"> <span class="italic">Share this post on:</span> <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/project/unity-weekly/300.html&amp;text=Unity%20Weekly%20300" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/project/unity-weekly/300.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/project/unity-weekly/300.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg>
+Back To Top
+</span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+    const footer = document.querySelector("footer");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+
+      // Adjust button position when footer is visible (mobile only)
+      if (footer && window.innerWidth < 768) {
+        const footerRect = footer.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+
+        if (footerRect.top < viewportHeight) {
+          const offset = viewportHeight - footerRect.top + 16;
+          btnContainer.style.bottom = `${offset}px`;
+        } else {
+          btnContainer.style.bottom = "";
+        }
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <hr class="my-6 border-dashed"> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/project/unity-weekly/299" class="group flex w-full justify-end gap-2 text-end sm:col-start-2"> <div> <span class="text-sm text-foreground/70">Next Post</span> <div class="mt-1 text-base leading-snug font-medium text-heading group-hover:text-accent"> Unity Weekly 299 </div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 inline-block size-5 flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full mt-auto"> <div class="mx-auto max-w-app px-0"> <hr class="border-border" aria-hidden="true"> </div> <div class="flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4"> <div class="flex-wrap justify-center gap-1 flex"> <a href="https://github.com/yucchiy" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on GitHub">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg> <span class="sr-only">Yucchiy&#39;s Note on GitHub</span>  </a><a href="https://x.com/yucchiy_" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on X">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on X</span>  </a><a href="https://www.linkedin.com/in/yucchiy/" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on LinkedIn">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on LinkedIn</span>  </a> </div> <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"> <span>Copyright &#169; 2026 Yucchiy&#39;s Note</span> <span class="hidden sm:inline">&nbsp;|&nbsp;</span> <span>All rights reserved.</span> </div> </div> </footer>  </body> </html> <!-- GLightbox CSS --> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    const headings = Array.from(
+      document.querySelectorAll("h2, h3, h4, h5, h6")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const copyButtonLabel = "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Initialize GLightbox for image zoom functionality */
+  function initializeLightbox() {
+    const images = document.querySelectorAll(".app-prose img");
+
+    images.forEach(img => {
+      // data属性を設定してライトボックス対象として識別（個別表示）
+      img.setAttribute("data-glightbox", "");
+
+      // alt属性があればタイトルとして表示
+      if (img.alt) {
+        img.setAttribute("title", img.alt);
+      }
+    });
+
+    // GLightboxインスタンス作成
+    GLightbox({
+      selector: "[data-glightbox]",
+      descPosition: "bottom",
+      touchNavigation: true,
+      keyboardNavigation: false,
+      closeOnOutsideClick: true,
+      openEffect: "zoom",
+      closeEffect: "zoom",
+      zoomable: true,
+      draggable: true,
+    });
+  }
+  initializeLightbox();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () => {
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+
+    // GLightbox を再初期化
+    initializeLightbox();
+  });
+</script>
