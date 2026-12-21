@@ -370,6 +370,15 @@ Editorは1つで7GB前後のメモリを使い、新しいワークツリーで�
 AudioConductorを使い、BGMとSEの再生と制御をまとめたサウンドシステムの作り方を紹介しています。
 CueSheet、Cue、Trackの関係を押さえたうえで、共有のConductorの上にCueSheetごとのプレイヤーと、BGMとSEそれぞれの窓口を置く設計を示しています。
 
+### 【アドベントカレンダー14日目】Unity Sparkのβテストで、AIとゲームを作ってみた話
+
+[【アドベントカレンダー14日目】Unity Sparkのβテストで、AIとゲームを作ってみた話 - Qiita](https://qiita.com/haruto-kamijo/items/3fbe069811946f94dcd1)
+
+[Qiita・Zenn・note で大学院生が一人75本 Advent Calendar 2026](https://qiita.com/advent-calendar/2026/grad-student-solo-75)の14日目の記事です。
+
+クローズドベータのUnity Sparkを使い、赤ペンで「×」を囲んで消すゲームを作った体験記です。
+Markdownの仕様書を渡し、6段階に分けて依頼し、6段階を作るまでの録画の長さが合わせて約96分だったことや、Spark自身が行う自動プレイテスト、人の手が必要だった場面を紹介しています。
+
 ### Unity 6.6 Content Directories でアセット基盤を組んで分かった、うまくハマった点と課題に感じた点
 
 [Unity 6.6 Content Directories でアセット基盤を組んで分かった、うまくハマった点と課題に感じた点 - Zenn](https://zenn.dev/watabe_h/articles/unity-content-directories-asset)
@@ -387,6 +396,15 @@ DLCのためにディレクトリを分けるにはAddressables 4.xでは足り�
 
 Unite Tokyo 2026の講演をきっかけに、ECSの考え方と仕組みを入門者の目線でまとめた前編です。
 コードはUnity公式のチュートリアル「ECS workflow examples」をもとにしています。
+
+### VRChat のルービックキューブは Shader の State Machine で作れるか?
+
+[VRChat のルービックキューブは Shader の State Machine で作れるか? - Zenn](https://zenn.dev/tshr/articles/vrchat-shader-cube)
+
+[CyberAgent 27th Fresh Engineer’s Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ca-27th)の15日目の記事です。
+
+VRChatのアバターで、ルービックキューブの状態管理と描画をシェーダーで行うギミックを作った事例を紹介しています。
+パーツの位置と向きを表す配列を状態画像として持ち、Camera LoopとDouble Bufferingで状態を更新しながら保持する仕組みを解説しています。
 
 ### UnityのOnParticleUpdateJobScheduledで落ち葉を散らかしまくろう
 
@@ -424,6 +442,15 @@ MetaのAI「Muse」に1枚絵の生成とパーツの分解、コードの作成
 Origami Odysseyの鶴のデータを使い、22の工程をUnity 6.3 LTS（6000.3.30f1）で再生しながら、紙の重なり順に応じて面に厚みを付ける取り組みを紹介しています。
 形状を計算するスクリプトと、メッシュを組み立てるC#の実装はCodexに任せ、著者は実物との動きの違いを伝える役割を担ったとしています。
 
+### ELF-MN1 に Androidスマホをいろいろつないで試してみた
+
+[ELF-MN1 に Androidスマホをいろいろつないで試してみた - Zenn](https://zenn.dev/ogacyo/articles/61fd66b7751d0b)
+
+[ELF-MN1なんでも Advent Calendar 2026](https://adventar.org/calendars/13448)の17日目の記事です。
+
+ソニーの空間再現ディスプレイELF-MN1向けに、Unity 6000.3.28f1とURPへ移植したユニティちゃんのライブステージを、Androidの7機種で約12分ずつ実行してFPSを比べています。
+最後までおおむね60 FPSを保った機種がある一方、周回を重ねるごとにFPSが下がる機種もあり、発熱が影響しているようだと述べています。
+
 ### Neural Texture基礎とUnityのNTCについて
 
 [Neural Texture基礎とUnityのNTCについて - しゅみぷろ](https://esprog.hatenablog.com/entry/2026/12/18/011023)
@@ -432,6 +459,15 @@ Origami Odysseyの鶴のデータを使い、22の工程をUnity 6.3 LTS（6000.
 
 テクスチャの参照をMLPに置き換える基本から説明し、Unity 6.7の実験的機能であるNeural Texture Compression（NTC）の仕組みを解説しています。
 NTCがテクスチャ一式を4枚の特徴画像と小さなネットワークに置き換える仕組みに加え、容量や実行時のコスト、対応環境の制限を整理しています。
+
+### スプレッドシートでシナリオも演出も書く、自作ADVシステムの運用のしかた
+
+[スプレッドシートでシナリオも演出も書く、自作ADVシステムの運用のしかた - Qiita](https://qiita.com/mizuki170817/items/a00a30cb7f08336d1d51)
+
+[CyberAgent 27th Fresh Engineer’s Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ca-27th)の18日目の記事です。
+
+個人制作のゲームの自作ADVシステムで、シナリオと演出をGoogleスプレッドシートに書き、UnityがGoogle Sheets APIで読み込んで再生する運用を紹介しています。
+1行を1つの命令とし、列をヘッダーの名前で探す設計や、演出のタイミングをDOTweenのSequenceに対応させる列などを説明しています。
 
 ### Unityの3D背景シーンをUSDでMayaに取り込む
 
@@ -478,6 +514,15 @@ IL2CPPでもデバッグシンボルが残っていれば解析でき、消し�
 Unity 6000.3のURP（Forward+）で、ユニティちゃんを自作のシェーダーだけで描き、テクスチャを貼っただけの状態から処理を1つずつ足して見た目の変化を比べています。
 顔の法線転写、SDFで合成した顔影マップ、2段影のランプ、目の視差とカメラに追従するハイライト、髪のキャラクター専用シャドウマップ、深度を使うリムライトなどを、コードとともに解説しています。
 
+### 【ELF-MN1】開発体験日記 「スマホを振ってノックすると猫が顔を出すコンテンツを Mac + Android で作った」
+
+[【ELF-MN1】開発体験日記 「スマホを振ってノックすると猫が顔を出すコンテンツを Mac + Android で作った」 - Qiita](https://qiita.com/hiroto_302/items/634a536358fe73699225)
+
+[ELF-MN1なんでも Advent Calendar 2026](https://adventar.org/calendars/13448)の19日目の記事です。
+
+Unity 6000.3.25f1とSpatial Reality Display Plugin for Unity 3.0.0で、スマートフォンを振ってノックすると店番の猫が顔を出すELF-MN1向けのコンテンツを作った事例を紹介しています。
+ノックの判定にInput Systemの`Accelerometer`を使い、覗き込むとカウンターの裏の猫が見える体験は、ELF-MN1の視点追従と猫の置き方だけで作れたと説明しています。
+
 ### XREAL AURAでバーチャルキャラクターと同じ空間を共有する
 
 [XREAL AURAでバーチャルキャラクターと同じ空間を共有する - 土鍋で雑多煮](https://donabenabe.hatenablog.com/entry/XREALAURAwithCharacter)
@@ -504,51 +549,6 @@ Editor内のHTTPサーバーへリクエストを送る構成をすべてC#と.N
 
 展示用のARゲームで使った画像トラッキングを、Unity 6000.3.14f1、AR Foundation 6.3.5、Google ARCore XR Plugin 6.3.5で実装する手順を紹介しています。
 Reference Image Libraryに実寸を登録し、AR SessionとXR Origin (Mobile AR)を構成する流れを説明しています。
-
-### 【アドベントカレンダー14日目】Unity Sparkのβテストで、AIとゲームを作ってみた話
-
-[【アドベントカレンダー14日目】Unity Sparkのβテストで、AIとゲームを作ってみた話 - Qiita](https://qiita.com/haruto-kamijo/items/3fbe069811946f94dcd1)
-
-[Qiita・Zenn・note で大学院生が一人75本 Advent Calendar 2026](https://qiita.com/advent-calendar/2026/grad-student-solo-75)の14日目の記事です。
-
-クローズドベータのUnity Sparkを使い、赤ペンで「×」を囲んで消すゲームを作った体験記です。
-Markdownの仕様書を渡し、6段階に分けて依頼し、6段階を作るまでの録画の長さが合わせて約96分だったことや、Spark自身が行う自動プレイテスト、人の手が必要だった場面を紹介しています。
-
-### VRChat のルービックキューブは Shader の State Machine で作れるか?
-
-[VRChat のルービックキューブは Shader の State Machine で作れるか? - Zenn](https://zenn.dev/tshr/articles/vrchat-shader-cube)
-
-[CyberAgent 27th Fresh Engineer’s Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ca-27th)の15日目の記事です。
-
-VRChatのアバターで、ルービックキューブの状態管理と描画をシェーダーで行うギミックを作った事例を紹介しています。
-パーツの位置と向きを表す配列を状態画像として持ち、Camera LoopとDouble Bufferingで状態を更新しながら保持する仕組みを解説しています。
-
-### ELF-MN1 に Androidスマホをいろいろつないで試してみた
-
-[ELF-MN1 に Androidスマホをいろいろつないで試してみた - Zenn](https://zenn.dev/ogacyo/articles/61fd66b7751d0b)
-
-[ELF-MN1なんでも Advent Calendar 2026](https://adventar.org/calendars/13448)の17日目の記事です。
-
-ソニーの空間再現ディスプレイELF-MN1向けに、Unity 6000.3.28f1とURPへ移植したユニティちゃんのライブステージを、Androidの7機種で約12分ずつ実行してFPSを比べています。
-最後までおおむね60 FPSを保った機種がある一方、周回を重ねるごとにFPSが下がる機種もあり、発熱が影響しているようだと述べています。
-
-### スプレッドシートでシナリオも演出も書く、自作ADVシステムの運用のしかた
-
-[スプレッドシートでシナリオも演出も書く、自作ADVシステムの運用のしかた - Qiita](https://qiita.com/mizuki170817/items/a00a30cb7f08336d1d51)
-
-[CyberAgent 27th Fresh Engineer’s Advent Calendar 2026](https://qiita.com/advent-calendar/2026/ca-27th)の18日目の記事です。
-
-個人制作のゲームの自作ADVシステムで、シナリオと演出をGoogleスプレッドシートに書き、UnityがGoogle Sheets APIで読み込んで再生する運用を紹介しています。
-1行を1つの命令とし、列をヘッダーの名前で探す設計や、演出のタイミングをDOTweenのSequenceに対応させる列などを説明しています。
-
-### 【ELF-MN1】開発体験日記 「スマホを振ってノックすると猫が顔を出すコンテンツを Mac + Android で作った」
-
-[【ELF-MN1】開発体験日記 「スマホを振ってノックすると猫が顔を出すコンテンツを Mac + Android で作った」 - Qiita](https://qiita.com/hiroto_302/items/634a536358fe73699225)
-
-[ELF-MN1なんでも Advent Calendar 2026](https://adventar.org/calendars/13448)の19日目の記事です。
-
-Unity 6000.3.25f1とSpatial Reality Display Plugin for Unity 3.0.0で、スマートフォンを振ってノックすると店番の猫が顔を出すELF-MN1向けのコンテンツを作った事例を紹介しています。
-ノックの判定にInput Systemの`Accelerometer`を使い、覗き込むとカウンターの裏の猫が見える体験は、ELF-MN1の視点追従と猫の置き方だけで作れたと説明しています。
 
 ### Burst のバーストを回避せよ
 
