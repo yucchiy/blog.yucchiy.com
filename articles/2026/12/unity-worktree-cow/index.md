@@ -1,7 +1,7 @@
 ---
 title: "unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量"
 description: "Unity が公開した unity-worktree-cow を macOS（APFS）で試し、AI エージェント 3 体の並行開発を想定したサンプルで、通常の git worktree と作業コピーを開く時間、インポート件数、ディスク使用量を比べます。仕組みを公式ドキュメントとスクリプトの実装から説明します。"
-pubDatetime: 2026-12-28T12:30:00+09:00
+pubDatetime: 2026-12-28T13:30:00+09:00
 tags:
   - Unity
   - AI
@@ -35,6 +35,7 @@ unity-worktree-cow は、この問題への対処を Unity 自身がツールと
 - マシン: Apple M4（10 コア）、メモリ 24 GB、macOS 27.0.1（APFS）
 - Unity 6000.7.0f1、unity-worktree-cow v0.3.6、git 2.54.0
 - GUI の Editor と batchmode（`-batchmode -nographics -quit`）の両方で開いて計測した
+- GUI の Editor での計測は各 1 回
 
 ## git worktree と Unity の Library
 
