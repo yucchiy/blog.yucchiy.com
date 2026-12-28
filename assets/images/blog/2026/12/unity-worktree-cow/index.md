@@ -1,5 +1,5 @@
 ---
-title: "unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量"
+title: "unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：インポート時間とディスク使用量"
 description: "Unity が公開した unity-worktree-cow を macOS（APFS）で試し、AI エージェント 3 体の並行開発を想定したサンプルで、通常の git worktree と作業コピーを開く時間、インポート件数、ディスク使用量を比べます。仕組みを公式ドキュメントとスクリプトの実装から説明します。"
 pubDatetime: 2026-12-28T13:30:00+09:00
 tags:
