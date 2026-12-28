@@ -1,0 +1,790 @@
+<!DOCTYPE html><html dir="ltr" lang="ja" class="scroll-smooth" data-astro-cid-ju4pidww> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="/favicon.png"><link rel="canonical" href="https://blog.yucchiy.com/2026/12/unity-worktree-cow.html"><meta name="generator" content="Astro v7.3.5"><!-- General Meta Tags --><title>unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 | Yucchiy&#39;s Note</title><meta name="title" content="unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 | Yucchiy's Note"><meta name="description" content="Unity が公開した unity-worktree-cow を macOS（APFS）で試し、AI エージェント 3 体の並行開発を想定したサンプルで、通常の git worktree と作業コピーを開く時間、インポート件数、ディスク使用量を比べます。仕組みを公式ドキュメントとスクリプトの実装から説明します。"><meta name="author" content="向井 祐一郎"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph / Facebook --><meta property="og:title" content="unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 | Yucchiy's Note"><meta property="og:description" content="Unity が公開した unity-worktree-cow を macOS（APFS）で試し、AI エージェント 3 体の並行開発を想定したサンプルで、通常の git worktree と作業コピーを開く時間、インポート件数、ディスク使用量を比べます。仕組みを公式ドキュメントとスクリプトの実装から説明します。"><meta property="og:url" content="https://blog.yucchiy.com/2026/12/unity-worktree-cow.html"><meta property="og:image" content="https://blog.yucchiy.com/2026/12/unity-worktree-cow/index.png"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-28T04:30:00.000Z"><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://blog.yucchiy.com/2026/12/unity-worktree-cow.html"><meta property="twitter:title" content="unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 | Yucchiy's Note"><meta property="twitter:description" content="Unity が公開した unity-worktree-cow を macOS（APFS）で試し、AI エージェント 3 体の並行開発を想定したサンプルで、通常の git worktree と作業コピーを開く時間、インポート件数、ディスク使用量を比べます。仕組みを公式ドキュメントとスクリプトの実装から説明します。"><meta property="twitter:image" content="https://blog.yucchiy.com/2026/12/unity-worktree-cow/index.png"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 | Yucchiy's Note","image":"https://blog.yucchiy.com/2026/12/unity-worktree-cow/index.png","datePublished":"2026-12-28T04:30:00.000Z","author":[{"@type":"Person","name":"向井 祐一郎","url":"https://blog.yucchiy.com"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Yucchiy's Note" href="https://blog.yucchiy.com/rss.xml"><meta name="theme-color" content=""><script async src="https://www.googletagmanager.com/gtag/js?id=G-6SV1P550ZW"></script> <script>(function(){const PUBLIC_GA_MEASUREMENT_ID = "G-6SV1P550ZW";
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    // Preserve the Arguments object queued by Google's gtag snippet.
+    // eslint-disable-next-line prefer-rest-params
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+  gtag("config", PUBLIC_GA_MEASUREMENT_ID);
+})();</script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/Footer.CDeev5JG.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-eq54l3i4-1"] { view-transition-name: unity-worktree-cow-\306B\3088\308B-ai-\30A8\30FC\30B8\30A7\30F3\30C8\5411\3051-unity-\4F5C\696D\30B3\30D4\30FC\306E\8907\88FD\FF1Amac-os-\3067\306E\30A4\30F3\30DD\30FC\30C8\6642\9593\3068\30C7\30A3\30B9\30AF\4F7F\7528\91CF; }@layer astro { ::view-transition-old(unity-worktree-cow-\306B\3088\308B-ai-\30A8\30FC\30B8\30A7\30F3\30C8\5411\3051-unity-\4F5C\696D\30B3\30D4\30FC\306E\8907\88FD\FF1Amac-os-\3067\306E\30A4\30F3\30DD\30FC\30C8\6642\9593\3068\30C7\30A3\30B9\30AF\4F7F\7528\91CF) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity-worktree-cow-\306B\3088\308B-ai-\30A8\30FC\30B8\30A7\30F3\30C8\5411\3051-unity-\4F5C\696D\30B3\30D4\30FC\306E\8907\88FD\FF1Amac-os-\3067\306E\30A4\30F3\30DD\30FC\30C8\6642\9593\3068\30C7\30A3\30B9\30AF\4F7F\7528\91CF) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity-worktree-cow-\306B\3088\308B-ai-\30A8\30FC\30B8\30A7\30F3\30C8\5411\3051-unity-\4F5C\696D\30B3\30D4\30FC\306E\8907\88FD\FF1Amac-os-\3067\306E\30A4\30F3\30DD\30FC\30C8\6642\9593\3068\30C7\30A3\30B9\30AF\4F7F\7528\91CF) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity-worktree-cow-\306B\3088\308B-ai-\30A8\30FC\30B8\30A7\30F3\30C8\5411\3051-unity-\4F5C\696D\30B3\30D4\30FC\306E\8907\88FD\FF1Amac-os-\3067\306E\30A4\30F3\30DD\30FC\30C8\6642\9593\3068\30C7\30A3\30B9\30AF\4F7F\7528\91CF) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-3"] { view-transition-name: ai; }@layer astro { ::view-transition-old(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-4"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-5"] { view-transition-name: ai; }@layer astro { ::view-transition-old(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(ai) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body data-astro-cid-ju4pidww>  <header> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4">
+Skip to content
+</a> <div id="nav-container" class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"> <div id="top-nav-wrap" class="relative flex w-full items-baseline justify-between bg-background p-4 sm:items-center sm:py-6"> <a href="/" class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"> Yucchiy&#39;s Note </a> <nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"> <button id="menu-btn" class="focus-outline self-end p-2 sm:hidden" aria-label="Open Menu" aria-expanded="false" aria-controls="menu-items"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6h16" /><path d="M7 12h13" /><path d="M10 18h10" /></svg> </button> <ul id="menu-items" class="mt-4 grid w-44 grid-cols-2 place-content-center gap-2 [&amp;>li>a]:block [&amp;>li>a]:px-4 [&amp;>li>a]:py-3 [&amp;>li>a]:text-center [&amp;>li>a]:font-medium [&amp;>li>a]:hover:text-accent sm:[&amp;>li>a]:px-2 sm:[&amp;>li>a]:py-1 hidden sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0"> <li class="col-span-2"> <a href="/posts">
+Posts
+</a> </li> <li class="col-span-2"> <a href="/projects">
+Projects
+</a> </li> <li class="col-span-2"> <a href="/tags">
+Tags
+</a> </li> <li class="col-span-2"> <a href="/archives" class="group inline-block hover:text-accent focus-outline flex justify-center p-3 sm:p-1" aria-label="archives" title="Archives">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden sm:inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> <span class="sm:sr-only">Archives</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <a href="/search" class="group inline-block hover:text-accent focus-outline flex p-3 sm:p-1" aria-label="search" title="Search">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> <span class="sr-only">Search</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <button id="theme-btn" class="focus-outline relative size-12 p-4 sm:size-8 hover:[&amp;&gt;svg]:stroke-accent" title="Toggles light &amp; dark" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> </li> </ul> </nav> </div> </div> <div class="mx-auto max-w-app px-4"> <hr class="border-border" aria-hidden="true"> </div> </header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);e&&t&&n&&r&&e.addEventListener(`click`,()=>{let i=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,i?`false`:`true`),e.setAttribute(`aria-label`,i?`Open Menu`:`Close Menu`),t.classList.toggle(`hidden`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}e(),document.addEventListener(`astro:after-swap`,e);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-4"> <a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-6 flex items-center text-sm text-foreground/80 hover:text-accent">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-5 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span>Go back</span>  </a> </div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`);t&&e&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body> <h1 data-astro-transition-scope="astro-eq54l3i4-1" class="inline-block text-2xl font-semibold tracking-tight text-balance text-heading sm:text-3xl"> unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：macOS でのインポート時間とディスク使用量 </h1> <div class="mt-4 flex items-center gap-2"> <div class="flex items-center gap-x-1.5 opacity-70"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block min-w-[1rem] text-accent size-5"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm" datetime="2026-12-28T04:30:00.000Z">2026年12月28日</time> </div> <span aria-hidden="true" class="max-sm:hidden hidden">|</span>  </div> <div class="mt-5"> <div class="flex items-center gap-1">  <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/unity-worktree-cow.html&amp;text=unity-worktree-cow%20%E3%81%AB%E3%82%88%E3%82%8B%20AI%20%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E5%90%91%E3%81%91%20Unity%20%E4%BD%9C%E6%A5%AD%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E8%A4%87%E8%A3%BD%EF%BC%9AmacOS%20%E3%81%A7%E3%81%AE%E3%82%A4%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%88%E6%99%82%E9%96%93%E3%81%A8%E3%83%87%E3%82%A3%E3%82%B9%E3%82%AF%E4%BD%BF%E7%94%A8%E9%87%8F" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/unity-worktree-cow.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/unity-worktree-cow.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <ul class="mt-2 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-2" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-3" href="/tags/ai" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> AI </a> </li> </ul> </div> <article id="article" class="app-prose mx-auto mt-10 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <p>Claude Code や Codex のようなコーディングエージェントに、複数の作業を同時に任せる使い方が増えてきました。
+エージェントごとに作業を分けるには git worktree が手軽ですが、Unity プロジェクトでは作業コピーごとに <code>Library</code> が無い状態から始まります。
+そのため、作業コピーを作るたびにアセットの全インポートが走り、ディスクも <code>Library</code> の分だけ増えていきます。</p>
+<p>Unity はこの問題を扱う Agent Skill とスクリプト「<a href="https://github.com/Unity-Technologies/unity-worktree-cow">unity-worktree-cow</a>」を <a href="https://discussions.unity.com/t/announcing-unity-worktree-cow-parallel-ai-agents-on-one-unity-project-without-the-disk-cost/1742245">Unity Discussions で公開しました</a>。
+インポート済みのプロジェクトをスナップショットにし、ファイルシステムのコピーオンライト（以下 CoW）で <code>Library</code> ごと作業コピーを複製するツールです。</p>
+<p>worktree と <code>Library</code> の組み合わせは、Unity でエージェントを並行させようとすると必ず突き当たる問題で、各々がスクリプトやツールで対応していました。</p>
+<p>unity-worktree-cow は、この問題への対処を Unity 自身がツールとして公開したものです。
+後で紹介する <code>uwt doctor</code> は、シンボリックリンクやハードリンクで <code>Library</code> を共有しない理由を、Editor のロックやデータベースの書き込み方から説明しています。
+自作ツールで経験則として扱われがちだった判断に、Editor の挙動に基づく理由が付いた点も、公式から出た意味だと考えています。
+ただし、告知では実験的なツールと位置付けられ、公式サポートの対象ではないと書かれています。</p>
+<p>公開されている計測値はほとんどが Windows（ReFS）のものなので、この記事では macOS（APFS）で試し、AI エージェント 3 体が並行して作業する場面を想定したサンプルで効果を測ります。</p>
+<p>先に結果をまとめると、次のようになりました。</p>
+<ul>
+<li>GUI の Editor で作業コピーを初めて開く時間は、通常の worktree の約 164 秒から約 39 秒に縮んだ</li>
+<li>インポートは 3,452 件から 0 件（ローカルのキャッシュから 38 件）になり、インポートの段階は 84.2 秒から 1.8 秒になった</li>
+<li>スクリプトのコンパイルは作業コピーごとに走り、3 つの作業コピーを同時に開くとコンパイルは約 40 秒から約 100 秒に延びた</li>
+<li>作業コピー 1 つが専有するディスクは、約 1.4 GiB から約 0.2〜0.3 GiB に減った</li>
+</ul>
+<p>確認した環境は次のとおりです。</p>
+<ul>
+<li>マシン: Apple M4（10 コア）、メモリ 24 GB、macOS 27.0.1（APFS）</li>
+<li>Unity 6000.7.0f1、unity-worktree-cow v0.3.6、git 2.54.0</li>
+<li>GUI の Editor と batchmode（<code>-batchmode -nographics -quit</code>）の両方で開いて計測した</li>
+<li>GUI の Editor での計測は各 1 回</li>
+</ul>
+<h2 id="git-worktree-と-unity-の-library">git worktree と Unity の Library</h2>
+<h3 id="git-worktree-が共有する範囲">git worktree が共有する範囲</h3>
+<p><a href="https://git-scm.com/docs/git-worktree">git worktree</a> は、1 つのリポジトリに複数の作業ツリーを結び付ける機能です。
+公式ドキュメントでは、追加した作業ツリーを “linked worktree” と呼び、<code>HEAD</code> や <code>index</code> のような作業ツリーごとのファイルを除いて、リポジトリを共有すると説明しています。
+エージェントごとに branch と作業ディレクトリを分けられるので、同じファイルを同時に書き換える心配がありません。</p>
+<p>ただし、共有されるのは git が管理しているものだけです。
+<code>.gitignore</code> で外したファイルは、追加した作業ツリーには入りません。</p>
+<h3 id="インポート結果のキャッシュとしての-library">インポート結果のキャッシュとしての Library</h3>
+<p>Unity の <a href="https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-database/contents">Asset Database のドキュメント</a>では、元のファイルを source asset、インポートした結果を artifact と呼んでいます。
+Asset Database は <code>Library</code> フォルダーにある 2 つのデータベースで、次の役割を持ちます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>データベース</th><th>役割</th></tr></thead><tbody><tr><td>Source Asset Database（<code>Library/SourceAssetDB</code>）</td><td>source asset のメタ情報を持ち、ファイルが変更されたかの判定に使う</td></tr><tr><td>Artifact Database（<code>Library/ArtifactDB</code>）</td><td>各 source asset のインポート結果の情報を持つ</td></tr></tbody></table>
+<p>同じページでは、artifact を「source asset からいつでも作り直せるのでキャッシュとして扱う」と説明し、これらのデータベースをバージョン管理から外すよう注意しています。
+そのため、<code>git worktree add</code> で作った作業コピーには <code>Library</code> が無く、Unity は初めて開いた時にすべてのアセットとパッケージをインポートし直します。
+作業コピーを 3 つ作れば、この全インポートが 3 回走り、<code>Library</code> も 3 つ分ディスクを使います。</p>
+<p><img alt="通常の git worktree で作業コピーを作った場合のディスク上のブロック" loading="lazy" decoding="async" sizes="(min-width: 856px) 856px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="856" height="352" src="/_astro/cow-before.BE57Mx1T_208Cvs.svg" srcset="/_astro/cow-before.BE57Mx1T_khyew.svg 640w, /_astro/cow-before.BE57Mx1T_Z2ep3Oh.svg 750w, /_astro/cow-before.BE57Mx1T_dTkF.svg 828w, /_astro/cow-before.BE57Mx1T_208Cvs.svg 856w"></p>
+<p>この記事のサンプルで言うと、<code>agent/spawner</code> と <code>agent/combo</code> の作業コピーは、どちらも全アセットをインポートし直し、それぞれ約 1.4 GiB を専有します。
+main の <code>Library</code> はすでにあるのに、作業コピーからは使えません。</p>
+<p>インポート結果を共有する公式の仕組みとしては、<a href="https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/importing-caching-assets/unity-accelerator">Unity Accelerator</a> があります。
+Accelerator は、インポート結果やシェーダーのコンパイル結果をキャッシュし、同じ処理をマシンごとに繰り返さないようにするサーバーです。
+unity-worktree-cow は、同じマシンの同じボリュームにある作業コピーどうしで、<code>Library</code> そのものを複製する点が異なります。</p>
+<h2 id="unity-worktree-cow-の仕組み">unity-worktree-cow の仕組み</h2>
+<p>unity-worktree-cow（以下 uwt）は、本体の bash スクリプトと計測用の補助スクリプト、エージェント向けの <code>SKILL.md</code> などで構成されています。
+主なコマンドは次のとおりです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>コマンド</th><th>役割</th></tr></thead><tbody><tr><td><code>doctor</code></td><td>ボリュームが CoW で複製できるか、Editor が閉じているかなどを確かめる</td></tr><tr><td><code>seed</code></td><td>作業ツリーと <code>Library</code> を、作業コピーの複製元になるスナップショットとして <code>.git/uwt/golden</code> に保存する</td></tr><tr><td><code>new BRANCH</code></td><td>スナップショットを CoW で複製して作業コピーを作り、指定した branch にリセットする</td></tr><tr><td><code>list</code></td><td>作業コピーの一覧と、<code>Library</code> がどこから来たかを表示する</td></tr><tr><td><code>measure</code></td><td>作業コピーごとに専有しているディスクを数える</td></tr><tr><td><code>remove PATH</code></td><td>作業コピーを削除する</td></tr></tbody></table>
+<p>uwt はこのスナップショットを golden と呼び、コマンドの出力にもこの名前で出てきます。</p>
+<h3 id="apfs-のクローンによるブロックの共有">APFS のクローンによるブロックの共有</h3>
+<p>macOS では、複製に <code>cp -c</code> を使います。
+<code>cp</code> の man ページによると、<code>-c</code> は clonefile(2) でファイルをコピーするオプションです。
+clonefile(2) の man ページでは、クローンしたファイルが元のファイルとデータブロックを共有し、以後どちらかに書き込むとその変更は書き込んだファイルだけのものになる（copy-on-write）と説明しています。</p>
+<p>つまり、複製した直後の作業コピーはディスクをほとんど使わず、Unity やエージェントが書き換えた部分だけが専有になります。</p>
+<p><img alt="uwt で作業コピーを作った場合のディスク上のブロック" loading="lazy" decoding="async" sizes="(min-width: 856px) 856px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="856" height="352" src="/_astro/cow-after.Bg6exZEq_208Cvs.svg" srcset="/_astro/cow-after.Bg6exZEq_khyew.svg 640w, /_astro/cow-after.Bg6exZEq_Z2ep3Oh.svg 750w, /_astro/cow-after.Bg6exZEq_dTkF.svg 828w, /_astro/cow-after.Bg6exZEq_208Cvs.svg 856w"></p>
+<p>uwt では、main から <code>seed</code> で作ったスナップショットを、<code>agent/spawner</code> と <code>agent/combo</code> の作業コピーへクローンします。
+各作業コピーは、それぞれ独立したファイルとして <code>Library</code> を持ちます。
+ディスク上では、テクスチャや Artifact Database のような未変更の部分のブロックを共有し、作業コピーを開いた時に作り直される <code>Bee</code> や <code>BurstCache</code>、エージェントが足したスクリプトだけが、各作業コピーの専有になります。
+ファイルとしては別物なので、ある作業コピーで Unity がデータベースを書き換えても、スナップショットや他の作業コピーの中身は変わりません。
+<code>cp -c</code> は、クローンできないファイルシステムでは通常のコピーに切り替えますが、uwt は事前にクローンできるかを試し、できないボリュームではコマンド自体を拒否します。</p>
+<p><code>uwt doctor</code> の出力には、採用しなかった方法とその理由も書かれています。</p>
+<p><img alt="uwt doctor の出力" loading="lazy" decoding="async" sizes="(min-width: 1086px) 1086px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1086" height="516" src="/_astro/doctor.C4-VwQVt_Z23xbxC.webp" srcset="/_astro/doctor.C4-VwQVt_Zj0YBE.webp 640w, /_astro/doctor.C4-VwQVt_Z1X9hIr.webp 750w, /_astro/doctor.C4-VwQVt_Z2x626V.webp 828w, /_astro/doctor.C4-VwQVt_Z1t44j8.webp 1080w, /_astro/doctor.C4-VwQVt_Z23xbxC.webp 1086w"></p>
+<ul>
+<li><code>Library</code> をシンボリックリンクで共有しない。Unity 6 はロックを <code>Temp/</code> に置くので、2 つの Editor が同じ <code>Library</code> を開いても排他されない。</li>
+<li>Artifact Database をハードリンクで共有しない。Unity はこれらをメモリマップして書き込むので、共有した作業コピーがすべて壊れる。</li>
+<li>クローンできないボリュームで通常のコピーに切り替えない</li>
+</ul>
+<h3 id="seed-と-new-の処理">seed と new の処理</h3>
+<p>スクリプトを読むと、<code>seed</code> と <code>new</code> は次の手順で動いています。</p>
+<p><code>seed</code> は、Editor が閉じていることを確かめてからスナップショットを作ります。</p>
+<ol>
+<li><code>Library/ArtifactDB</code> が空でないこと、つまり一度インポート済みであることを確かめる</li>
+<li>Editor が開いていないかを、<code>Temp/UnityLockfile</code> や <code>Library/ArtifactDB</code> などを開いているプロセスを <code>lsof</code> で調べて確かめる</li>
+<li>作業ツリーを <code>cp -Rpc</code> で複製する。<code>.git</code>、<code>Library</code>、<code>Temp</code>、<code>Logs</code>、<code>UserSettings</code>、<code>*.csproj</code> などは除く。</li>
+<li><code>Library</code> を複製する。<code>Bee</code>、<code>BurstCache</code>、<code>BuildCache</code>、<code>ScriptAssemblies</code>、<code>Search</code>、<code>TempArtifacts</code>、<code>VP</code> は除く。</li>
+<li>git の index をコピーし、スナップショットとして使える状態にする</li>
+</ol>
+<p><code>new</code> は、スナップショットから作業コピーを作ります。</p>
+<ol>
+<li><code>git worktree add --no-checkout</code> で、ファイルを書き出さずに作業ツリーだけを登録する</li>
+<li>スナップショットの作業ツリーを新しい作業コピーへクローンし、index をコピーする</li>
+<li><code>git reset --hard</code> で、指定した branch と違うファイルだけを書き戻し、追跡しているファイルに差分が無いことを確かめる</li>
+<li><code>git clean -xdf</code> で、追跡していないファイルを消す</li>
+<li>スナップショットの <code>Library</code> をクローンし、<code>EditorInstance.json</code> やロックファイルなど、元の Editor の状態を指すファイルを消す</li>
+</ol>
+<p>スナップショットから変わっていないアセットは、ファイルの中身と <code>Library</code> がそのまま一致するので、Source Asset Database が見ても変更がありません。
+そのため、作業コピーを初めて開いた時にインポートが必要なのは、スナップショットと差分があるアセットだけです。
+一方、<code>seed</code> の手順 4 で <code>Bee</code> や <code>ScriptAssemblies</code> を除いているので、スクリプトのコンパイルは作業コピーごとにやり直しになります。</p>
+<h2 id="サンプルプロジェクトの準備">サンプルプロジェクトの準備</h2>
+<p>計測用に、Unity 6000.7.0f1 で次のプロジェクトを作りました。</p>
+<ul>
+<li>Editor 同梱の URP テンプレート（<code>com.unity.template.urp-blank</code>）から作成する</li>
+<li>インポートの負荷を作るため、1024×1024 の PNG を 150 枚（合計約 0.4 GiB）<code>Assets/Sample/Textures</code> に置く</li>
+<li>共通のロジックとして、得点を数える <code>ScoreCounter</code> を置く</li>
+</ul>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">namespace</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> WorktreeCowSample</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">{</span></span>
+<span class="line"><span style="--shiki-light:#A0ADA0;--shiki-dark:#758575DD">    // 並行開発のサンプルで、各エージェントが共通に使う小さなドメインロジック</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">    public</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> sealed</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> class</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994"> ScoreCounter</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    {</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        public</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> int</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Score</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> {</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> get</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> private</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> set</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        public</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Add</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">int</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> points</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">            if</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> (</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">points</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> &#x3C;=</span><span style="--shiki-light:#2F798A;--shiki-dark:#4C9A91"> 0</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> return</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            Score</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> +=</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> points</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        public</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Reset</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> =></span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> Score</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> =</span><span style="--shiki-light:#2F798A;--shiki-dark:#4C9A91"> 0</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">    }</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">}</span></span></code></pre>
+<p>uwt の skill フォルダーは、プロジェクトのリポジトリに入れて commit します。
+<code>new</code> は作業コピーを branch の内容にリセットするので、commit していない skill は作業コピーに入りません。
+Claude Code で使う場合は <code>.claude/skills/</code> に置きます。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">cp</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -R</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> unity-worktree-cow/skills/unity-worktree-cow</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> .claude/skills/</span></span>
+<span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">git</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> add</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> .claude/skills/unity-worktree-cow</span></span>
+<span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">git</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> commit</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -m</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">Add unity-worktree-cow skill</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span></span></code></pre>
+<p><code>seed</code> は、プロジェクトを一度 Unity で開いて <code>Library</code> ができている状態で、Editor を閉じてから実行します。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">uwt</span><span style="--shiki-light:#999999;--shiki-dark:#666666">=</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">.claude/skills/unity-worktree-cow/scripts/unity-worktree-cow.sh</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> doctor</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> seed</span></span></code></pre>
+<p>今回の <code>seed</code> は 21,833 ファイルのスナップショットを 7〜18 秒で作りました。</p>
+<h2 id="3-体のエージェントによる並行開発">3 体のエージェントによる並行開発</h2>
+<p>ここからは、3 体のエージェントがそれぞれ別の機能を実装する場面を想定します。
+次の表のように、branch ごとに担当と追加するファイルを分け、同じファイルを書き換えないようにしました。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>branch</th><th>担当</th><th>追加するファイル</th></tr></thead><tbody><tr><td><code>agent/spawner</code></td><td>ターゲットを一定間隔で出す</td><td><code>TargetSpawner.cs</code></td></tr><tr><td><code>agent/hud</code></td><td>得点を画面に出す</td><td><code>ScoreHud.cs</code></td></tr><tr><td><code>agent/combo</code></td><td>連続得点の倍率を決める</td><td><code>ComboRule.cs</code></td></tr></tbody></table>
+<p>まず、エージェントごとに作業コピーを作ります。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> new agent/spawner</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> new agent/hud</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> new agent/combo</span></span></code></pre>
+<p>作業コピーはリポジトリの隣に <code>WorktreeCowSample-agent-spawner</code> のような名前で作られます。
+1 つ作るのにかかった時間は 6〜22 秒でした。
+次の実行例では、全体の 20 秒のうち 14 秒が <code>Library</code> のクローン（21,448 ファイル）です。</p>
+<p><img alt="uwt new の出力" loading="lazy" decoding="async" sizes="(min-width: 1106px) 1106px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1106" height="232" src="/_astro/new.C1kqJ_cl_Z24rX1Q.webp" srcset="/_astro/new.C1kqJ_cl_zd4KO.webp 640w, /_astro/new.C1kqJ_cl_VWE6w.webp 750w, /_astro/new.C1kqJ_cl_jHqkw.webp 828w, /_astro/new.C1kqJ_cl_1SOmWd.webp 1080w, /_astro/new.C1kqJ_cl_Z24rX1Q.webp 1106w"></p>
+<p><code>uwt list</code> で見ると、3 つの作業コピーの <code>Library</code> が uwt から来ていることが分かります。</p>
+<p><img alt="uwt list と git worktree list の出力" loading="lazy" decoding="async" sizes="(min-width: 1320px) 1320px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1320" height="160" src="/_astro/list.D8lHWnOF_ZwaIH6.webp" srcset="/_astro/list.D8lHWnOF_28WBXd.webp 640w, /_astro/list.D8lHWnOF_29X4ow.webp 750w, /_astro/list.D8lHWnOF_Z2w0VIM.webp 828w, /_astro/list.D8lHWnOF_1HdPfh.webp 1080w, /_astro/list.D8lHWnOF_Z1l8Uvf.webp 1280w, /_astro/list.D8lHWnOF_ZwaIH6.webp 1320w"></p>
+<p>次に、各作業コピーでエージェントが実装を進めます。
+たとえば <code>agent/combo</code> の担当は、連続得点の回数から倍率を返すルールを足します。</p>
+<p>実装を終えたエージェントは、自分の作業コピーを Unity で開いてコンパイルを確かめます。
+<code>agent/combo</code> の作業コピーを GUI の Editor で開くと、インポートを待たずにスクリプトのコンパイルへ進み、エラーなく開きました。</p>
+<p>各作業コピーで commit したら、main にマージします。
+3 体は別々のファイルを足しただけなので、衝突は起きません。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">git</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> merge</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> agent/spawner</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> agent/hud</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> agent/combo</span></span></code></pre>
+<p>マージ後の main も batchmode で開き、コンパイルが通ることを確かめました。
+最後に、作業コピーを削除します。
+<code>--delete-branch</code> は、マージ済みで作業が残っていない branch だけを消します。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$uwt</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE"> remove ../WorktreeCowSample-agent-spawner --delete-branch</span></span></code></pre>
+<h2 id="計測結果">計測結果</h2>
+<h3 id="gui-の-editor-での初回起動時間">GUI の Editor での初回起動時間</h3>
+<p>通常の <code>git worktree add</code> で作った作業コピーと、<code>uwt new</code> で作った作業コピーを、GUI の Editor で初めて開いて比べました。
+次の表の 1 行目は、起動してから Editor のウィンドウが開くまでの時間です。
+2 行目以降はその内訳で、Editor ログの <code>Asset Pipeline Refresh</code> から取っています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>項目</th><th>通常の worktree</th><th>uwt</th></tr></thead><tbody><tr><td>Editor のウィンドウが開くまで</td><td>約 164 秒</td><td>約 39 秒</td></tr><tr><td>Asset Pipeline Refresh の合計</td><td>148.2 秒</td><td>21.4 秒</td></tr><tr><td>インポート件数</td><td>3,452 件</td><td>38 件（すべてローカルのキャッシュから）</td></tr><tr><td>インポートの段階（ImportOutOfDateAssets）</td><td>84.2 秒</td><td>1.8 秒</td></tr><tr><td>スクリプトのコンパイル（CompileScripts）</td><td>12.3 秒</td><td>14.7 秒</td></tr></tbody></table>
+<p>ウィンドウが開くまでの時間は約 164 秒から約 39 秒になり、4 分の 1 ほどに縮みました。
+内訳で最も大きく減ったのはインポートの段階で、84.2 秒から 1.8 秒になっています。
+一方、スクリプトのコンパイルは 12.3 秒と 14.7 秒で、uwt でも短くなりません。
+その結果、uwt では Asset Pipeline Refresh の 21.4 秒のうち、約 7 割をコンパイルが占めています。</p>
+<p>表の「38 件」の内訳は Editor ログで確かめられます。</p>
+<p><img alt="Editor ログの Asset Pipeline Refresh の比較" loading="lazy" decoding="async" sizes="(min-width: 1290px) 1290px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1290" height="156" src="/_astro/refresh-summary.BJYXjVl1_1aeXwP.webp" srcset="/_astro/refresh-summary.BJYXjVl1_ZOVsuI.webp 640w, /_astro/refresh-summary.BJYXjVl1_Z1pJHE3.webp 750w, /_astro/refresh-summary.BJYXjVl1_HCIUj.webp 828w, /_astro/refresh-summary.BJYXjVl1_ZHzpJn.webp 1080w, /_astro/refresh-summary.BJYXjVl1_AYWG9.webp 1280w, /_astro/refresh-summary.BJYXjVl1_1aeXwP.webp 1290w"></p>
+<p>uwt の作業コピーで実際にインポートした件数（actual）は 0 件で、38 件はすべてローカルのキャッシュから取り出していました。</p>
+<h3 id="batchmode-での初回起動時間">batchmode での初回起動時間</h3>
+<p>エージェントが自動で検証する時は batchmode で開くことが多いので、こちらも測りました。
+次の表の 1 行目は、起動してから Editor が終了するまでの時間です。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>項目</th><th>通常の worktree</th><th>uwt</th></tr></thead><tbody><tr><td>開いて終了するまで</td><td>84.7 秒</td><td>59.0 秒</td></tr><tr><td>インポート件数</td><td>3,452 件</td><td>0 件</td></tr><tr><td>インポートの段階（ImportOutOfDateAssets）</td><td>26.1 秒</td><td>1.6 秒</td></tr><tr><td>スクリプトのコンパイル（CompileScripts）</td><td>36.2 秒</td><td>40.1 秒</td></tr></tbody></table>
+<p>全体の時間は 84.7 秒から 59.0 秒になり、短縮は約 26 秒でした。
+これは、インポートの段階が 26.1 秒から 1.6 秒に減った分とほぼ同じです。
+コンパイルは通常の worktree で 36.2 秒、uwt で 40.1 秒かかり、uwt では全体の約 7 割を占めるので、GUI の Editor ほどは縮みませんでした。
+GUI と batchmode でインポートやコンパイルの時間が大きく違う理由は、今回は調べていません。</p>
+<h3 id="3-つの作業コピーの同時起動">3 つの作業コピーの同時起動</h3>
+<p>3 つの作業コピーを同時に batchmode で開き、エージェントが一斉に検証する状況を再現しました。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">for</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> a</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> in</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> spawner</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> hud</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> combo</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> do</span></span>
+<span class="line"><span style="--shiki-light:#59873A;--shiki-dark:#80A665">  Unity</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -batchmode</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -nographics</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -quit</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -projectPath</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> ../WorktreeCowSample-agent-</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">$a</span><span style="--shiki-light:#A65E2B;--shiki-dark:#C99076"> -logFile</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> $a</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">.log</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> &#x26;</span></span>
+<span class="line"><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">done</span></span>
+<span class="line"><span style="--shiki-light:#998418;--shiki-dark:#B8A965">wait</span></span></code></pre>
+<p>3 つとも終わるまで 136 秒かかりました。
+インポートは 3 つとも 0 件でしたが、コンパイルは 1 つだけで開いた時の約 40 秒から約 100 秒に延びています。
+3 つのコンパイルが同時に CPU を使うためと考えられます。</p>
+<p>エージェントを増やすほどインポートの節約は積み上がりますが、同時に走るコンパイルの待ち時間は延びます。
+並行させる数は、マシンのコア数とコンパイルの重さを見て決めるのがよさそうです。</p>
+<h3 id="ディスク使用量">ディスク使用量</h3>
+<p>APFS でクローンしたファイルは、<code>du</code> では元のサイズで数えられます。
+そこで、uwt の <code>measure</code> コマンドで、作業コピーごとに専有しているブロックを数えました。</p>
+<p><img alt="uwt measure の出力" loading="lazy" decoding="async" sizes="(min-width: 990px) 990px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="990" height="124" src="/_astro/measure.PZ1FfV_x_VvKqz.webp" srcset="/_astro/measure.PZ1FfV_x_STkOt.webp 640w, /_astro/measure.PZ1FfV_x_Z1ISOjf.webp 750w, /_astro/measure.PZ1FfV_x_1JMKLo.webp 828w, /_astro/measure.PZ1FfV_x_VvKqz.webp 990w"></p>
+<p>この出力から、通常の worktree と、開き方の違う uwt の作業コピーを抜き出したのが次の表です。
+論理サイズは作業コピーにあるファイルの合計、専有は他の作業コピーと共有していないブロックの量を表します。
+ディスクはブロック単位で割り当てられるので、何も共有していない通常の worktree では、専有が論理サイズを少し上回ります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>作業コピー</th><th>論理サイズ</th><th>専有</th></tr></thead><tbody><tr><td>通常の worktree（GUI の Editor で開いた <code>WorktreeCowSample-plain</code>）</td><td>1,419 MiB</td><td>1,462 MiB</td></tr><tr><td>uwt の作業コピー（batchmode で開いた <code>agent-hud</code> と <code>agent-spawner</code>、それぞれ）</td><td>1,430 MiB</td><td>197 MiB</td></tr><tr><td>uwt の作業コピー（GUI の Editor で開いた <code>agent-combo</code>）</td><td>1,470 MiB</td><td>262 MiB</td></tr></tbody></table>
+<p>論理サイズはどれも約 1.4 GiB で、ほとんど変わりません。
+専有は、通常の worktree の 1,462 MiB に対し、uwt では batchmode で開いたものが 197 MiB、GUI の Editor で開いたものが 262 MiB で、5 分の 1 以下に収まっています。</p>
+<p>batchmode で開いた時の内訳を見ると、uwt の作業コピーが専有していたのは、主に開いた時に作り直される <code>Library/Bee</code>（約 100 MiB）と <code>Library/BurstCache</code>（約 94 MiB）でした。
+通常の worktree では、<code>Library/PackageCache</code>（576 MiB）やテクスチャを置いた <code>Assets/Sample</code>（417 MiB）が、作業コピーを作るたびにそのまま増えます。</p>
+<h2 id="運用上の注意">運用上の注意</h2>
+<p>uwt を使う上で、今回の検証で気付いた点と、ドキュメントに書かれている注意をまとめます。</p>
+<ul>
+<li>Editor を閉じてから <code>seed</code> する。uwt は Editor を閉じないので、開いたままだとコマンドを拒否する。</li>
+<li>Unity のバージョンを上げた後や、スナップショットが古くなった時は <code>seed --force</code> で作り直す</li>
+<li>スナップショットを作った時のビルドターゲットが作業コピーに引き継がれる。別のプラットフォームでビルドすると切り替えとインポートが走るので、普段ビルドするターゲットで <code>seed</code> する。</li>
+<li><code>new</code> は追跡していないファイルを消す。残したいファイルは、リポジトリのルートに置いた <code>.uwt-keep</code> に書いて commit するか、<code>--inherit-untracked</code> を付ける。</li>
+<li>テンプレートから作ったプロジェクトでは、<code>doctor</code> が <code>Library/BurstCache</code> を別の環境で作られたものとして警告した。<code>seed</code> と <code>new</code> は <code>BurstCache</code> を複製しないので、作業コピーには持ち込まれない。</li>
+<li>Claude Code が自動で作る worktree は、通常の <code>git worktree add</code> によるものなので <code>Library</code> が無い。<code>WorktreeCreate</code> フックを設定すると、代わりに <code>uwt new</code> で作れる。設定例は <code>HOOKS.md</code> にある。</li>
+</ul>
+<h2 id="まとめ">まとめ</h2>
+<p>unity-worktree-cow を使うと、AI エージェントごとに作業コピーを分けても、アセットのインポートとディスクの増加をほぼ避けられます。
+今回の小さなプロジェクトでも、GUI の Editor で開くまでの時間は約 164 秒から約 39 秒に縮みました。
+残るのは作業コピーごとのスクリプトのコンパイルで、エージェントを並行させる時は、同時に走るコンパイルが遅くなる点に気を付けると、待ち時間を見積もりやすくなります。</p> </article> <hr class="my-8 border-dashed">  <ul class="my-4 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-4" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li><li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-5" href="/tags/ai" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> AI </a> </li> </ul> <div class="flex items-center gap-1 flex-col md:items-start"> <span class="italic">Share this post on:</span> <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/unity-worktree-cow.html&amp;text=unity-worktree-cow%20%E3%81%AB%E3%82%88%E3%82%8B%20AI%20%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E5%90%91%E3%81%91%20Unity%20%E4%BD%9C%E6%A5%AD%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E8%A4%87%E8%A3%BD%EF%BC%9AmacOS%20%E3%81%A7%E3%81%AE%E3%82%A4%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%88%E6%99%82%E9%96%93%E3%81%A8%E3%83%87%E3%82%A3%E3%82%B9%E3%82%AF%E4%BD%BF%E7%94%A8%E9%87%8F" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/unity-worktree-cow.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/unity-worktree-cow.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg>
+Back To Top
+</span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+    const footer = document.querySelector("footer");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+
+      // Adjust button position when footer is visible (mobile only)
+      if (footer && window.innerWidth < 768) {
+        const footerRect = footer.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+
+        if (footerRect.top < viewportHeight) {
+          const offset = viewportHeight - footerRect.top + 16;
+          btnContainer.style.bottom = `${offset}px`;
+        } else {
+          btnContainer.style.bottom = "";
+        }
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <hr class="my-6 border-dashed"> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/2026/12/unity66-build-analysis-build-history" class="group flex w-full justify-end gap-2 text-end sm:col-start-2"> <div> <span class="text-sm text-foreground/70">Next Post</span> <div class="mt-1 text-base leading-snug font-medium text-heading group-hover:text-accent"> Unity 6.6 / 6.7 の Build Analysis と BuildHistory API：ビルド履歴の可視化から CI での差分検知まで </div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 inline-block size-5 flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full mt-auto"> <div class="mx-auto max-w-app px-0"> <hr class="border-border" aria-hidden="true"> </div> <div class="flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4"> <div class="flex-wrap justify-center gap-1 flex"> <a href="https://github.com/yucchiy" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on GitHub">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg> <span class="sr-only">Yucchiy&#39;s Note on GitHub</span>  </a><a href="https://x.com/yucchiy_" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on X">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on X</span>  </a><a href="https://www.linkedin.com/in/yucchiy/" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on LinkedIn">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on LinkedIn</span>  </a> </div> <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"> <span>Copyright &#169; 2026 Yucchiy&#39;s Note</span> <span class="hidden sm:inline">&nbsp;|&nbsp;</span> <span>All rights reserved.</span> </div> </div> </footer>  </body> </html> <!-- GLightbox CSS --> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    const headings = Array.from(
+      document.querySelectorAll("h2, h3, h4, h5, h6")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const copyButtonLabel = "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Initialize GLightbox for image zoom functionality */
+  function initializeLightbox() {
+    const images = document.querySelectorAll(".app-prose img");
+
+    images.forEach(img => {
+      // data属性を設定してライトボックス対象として識別（個別表示）
+      img.setAttribute("data-glightbox", "");
+
+      // alt属性があればタイトルとして表示
+      if (img.alt) {
+        img.setAttribute("title", img.alt);
+      }
+    });
+
+    // GLightboxインスタンス作成
+    GLightbox({
+      selector: "[data-glightbox]",
+      descPosition: "bottom",
+      touchNavigation: true, // ピンチズームを有効化するためtrueに設定（個別表示のため実質スワイプ切り替えなし）
+      keyboardNavigation: false, // 矢印キー切り替えなし
+      closeOnOutsideClick: true,
+      openEffect: "zoom",
+      closeEffect: "zoom",
+      zoomable: true, // ピンチインアウトによるズームを有効化
+      draggable: true, // ドラッグによる移動を有効化
+    });
+  }
+  initializeLightbox();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () => {
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+
+    // GLightbox を再初期化
+    initializeLightbox();
+  });
+</script>
