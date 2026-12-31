@@ -1,0 +1,696 @@
+<!DOCTYPE html><html dir="ltr" lang="ja" class="scroll-smooth" data-astro-cid-ju4pidww> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="/favicon.png"><link rel="canonical" href="https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html"><meta name="generator" content="Astro v7.3.5"><!-- General Meta Tags --><title>DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す | Yucchiy&#39;s Note</title><meta name="title" content="DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す | Yucchiy's Note"><meta name="description" content="uGUI から UI Toolkit との連携コードを外すシンボル DISABLE_UGUI_UITK_SUPPORT を紹介します。外れるコードと設定方法、Built-in Render Pipeline と URP で測ったビルドサイズの変化、使えなくなる機能、モジュールを無効化する方法をまとめます。"><meta name="author" content="向井 祐一郎"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph / Facebook --><meta property="og:title" content="DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す | Yucchiy's Note"><meta property="og:description" content="uGUI から UI Toolkit との連携コードを外すシンボル DISABLE_UGUI_UITK_SUPPORT を紹介します。外れるコードと設定方法、Built-in Render Pipeline と URP で測ったビルドサイズの変化、使えなくなる機能、モジュールを無効化する方法をまとめます。"><meta property="og:url" content="https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html"><meta property="og:image" content="https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support/index.png"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-31T04:56:00.000Z"><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html"><meta property="twitter:title" content="DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す | Yucchiy's Note"><meta property="twitter:description" content="uGUI から UI Toolkit との連携コードを外すシンボル DISABLE_UGUI_UITK_SUPPORT を紹介します。外れるコードと設定方法、Built-in Render Pipeline と URP で測ったビルドサイズの変化、使えなくなる機能、モジュールを無効化する方法をまとめます。"><meta property="twitter:image" content="https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support/index.png"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す | Yucchiy's Note","image":"https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support/index.png","datePublished":"2026-12-31T04:56:00.000Z","author":[{"@type":"Person","name":"向井 祐一郎","url":"https://blog.yucchiy.com"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Yucchiy's Note" href="https://blog.yucchiy.com/rss.xml"><meta name="theme-color" content=""><script async src="https://www.googletagmanager.com/gtag/js?id=G-6SV1P550ZW"></script> <script>(function(){const PUBLIC_GA_MEASUREMENT_ID = "G-6SV1P550ZW";
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    // Preserve the Arguments object queued by Google's gtag snippet.
+    // eslint-disable-next-line prefer-rest-params
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+  gtag("config", PUBLIC_GA_MEASUREMENT_ID);
+})();</script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/Footer.CDeev5JG.css"><style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media (prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-eq54l3i4-1"] { view-transition-name: disable-ugui-uitk-suppor-t\FF1Au-gui-\3060\3051\306E\30D7\30EC\30A4\30E4\30FC\304B\3089-ui-toolkit-\3092\5916\3059; }@layer astro { ::view-transition-old(disable-ugui-uitk-suppor-t\FF1Au-gui-\3060\3051\306E\30D7\30EC\30A4\30E4\30FC\304B\3089-ui-toolkit-\3092\5916\3059) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(disable-ugui-uitk-suppor-t\FF1Au-gui-\3060\3051\306E\30D7\30EC\30A4\30E4\30FC\304B\3089-ui-toolkit-\3092\5916\3059) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(disable-ugui-uitk-suppor-t\FF1Au-gui-\3060\3051\306E\30D7\30EC\30A4\30E4\30FC\304B\3089-ui-toolkit-\3092\5916\3059) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(disable-ugui-uitk-suppor-t\FF1Au-gui-\3060\3051\306E\30D7\30EC\30A4\30E4\30FC\304B\3089-ui-toolkit-\3092\5916\3059) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-eq54l3i4-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-eq54l3i4-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-2"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-bztu2lml-3"] { view-transition-name: unity; }@layer astro { ::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(unity) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-bztu2lml-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-bztu2lml-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body data-astro-cid-ju4pidww>  <header> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4">
+Skip to content
+</a> <div id="nav-container" class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"> <div id="top-nav-wrap" class="relative flex w-full items-baseline justify-between bg-background p-4 sm:items-center sm:py-6"> <a href="/" class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"> Yucchiy&#39;s Note </a> <nav id="nav-menu" class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"> <button id="menu-btn" class="focus-outline self-end p-2 sm:hidden" aria-label="Open Menu" aria-expanded="false" aria-controls="menu-items"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden" id="close-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-menu-deep" id="menu-icon"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6h16" /><path d="M7 12h13" /><path d="M10 18h10" /></svg> </button> <ul id="menu-items" class="mt-4 grid w-44 grid-cols-2 place-content-center gap-2 [&amp;>li>a]:block [&amp;>li>a]:px-4 [&amp;>li>a]:py-3 [&amp;>li>a]:text-center [&amp;>li>a]:font-medium [&amp;>li>a]:hover:text-accent sm:[&amp;>li>a]:px-2 sm:[&amp;>li>a]:py-1 hidden sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0"> <li class="col-span-2"> <a href="/posts">
+Posts
+</a> </li> <li class="col-span-2"> <a href="/projects">
+Projects
+</a> </li> <li class="col-span-2"> <a href="/tags">
+Tags
+</a> </li> <li class="col-span-2"> <a href="/archives" class="group inline-block hover:text-accent focus-outline flex justify-center p-3 sm:p-1" aria-label="archives" title="Archives">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden sm:inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> <span class="sm:sr-only">Archives</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <a href="/search" class="group inline-block hover:text-accent focus-outline flex p-3 sm:p-1" aria-label="search" title="Search">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> <span class="sr-only">Search</span>  </a> </li> <li class="col-span-1 flex items-center justify-center"> <button id="theme-btn" class="focus-outline relative size-12 p-4 sm:size-8 hover:[&amp;&gt;svg]:stroke-accent" title="Toggles light &amp; dark" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> </li> </ul> </nav> </div> </div> <div class="mx-auto max-w-app px-4"> <hr class="border-border" aria-hidden="true"> </div> </header><script type="module">function e(){let e=document.querySelector(`#menu-btn`),t=document.querySelector(`#menu-items`),n=document.querySelector(`#menu-icon`),r=document.querySelector(`#close-icon`);e&&t&&n&&r&&e.addEventListener(`click`,()=>{let i=e.getAttribute(`aria-expanded`)===`true`;e.setAttribute(`aria-expanded`,i?`false`:`true`),e.setAttribute(`aria-label`,i?`Open Menu`:`Close Menu`),t.classList.toggle(`hidden`),n.classList.toggle(`hidden`),r.classList.toggle(`hidden`)})}e(),document.addEventListener(`astro:after-swap`,e);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-4"> <a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-6 flex items-center text-sm text-foreground/80 hover:text-accent">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-5 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span>Go back</span>  </a> </div><script type="module">function e(){let e=document.querySelector(`#back-button`),t=sessionStorage.getItem(`backUrl`);t&&e&&(e.href=t)}document.addEventListener(`astro:page-load`,e),e();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body> <h1 data-astro-transition-scope="astro-eq54l3i4-1" class="inline-block text-2xl font-semibold tracking-tight text-balance text-heading sm:text-3xl"> DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す </h1> <div class="mt-4 flex items-center gap-2"> <div class="flex items-center gap-x-1.5 opacity-70"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block min-w-[1rem] text-accent size-5"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm" datetime="2026-12-31T04:56:00.000Z">2026年12月31日</time> </div> <span aria-hidden="true" class="max-sm:hidden hidden">|</span>  </div> <div class="mt-5"> <div class="flex items-center gap-1">  <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html&amp;text=DISABLE_UGUI_UITK_SUPPORT%EF%BC%9AuGUI%20%E3%81%A0%E3%81%91%E3%81%AE%E3%83%97%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E3%81%8B%E3%82%89%20UI%20Toolkit%20%E3%82%92%E5%A4%96%E3%81%99" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-5"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <ul class="mt-2 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-2" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li> </ul> </div> <article id="article" class="app-prose mx-auto mt-10 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <p><code>DISABLE_UGUI_UITK_SUPPORT</code> は、uGUI に含まれる UI Toolkit との連携コードを、コンパイルの対象から外すシンボルです。
+Unity 6000.3.29f1、6000.6.9f1、6000.7.0b9 以降で使えます。
+Unity 6.4 と 6.5 では使えません。</p>
+<p>UI を uGUI だけで作っていても、プレイヤービルドには UI Toolkit のコードが残ることがあります。
+uGUI の連携コードが UI Toolkit の型を参照しているためで、このシンボルを定義すると参照ごと外せます。
+Unity は <a href="https://discussions.unity.com/t/ugui-and-ui-toolkit-in-player-builds-what-s-included-and-how-to-remove-it/1743121">Discussions の投稿</a>で、このシンボルと残る理由を説明しています。</p>
+<p>ただし、効果はレンダーパイプラインで変わりました。
+Unity 6.7 で試したところ、Built-in Render Pipeline ではこのシンボルで UI Toolkit が外れましたが、URP では URP 自身の参照が残り、ほとんど小さくなりませんでした。
+この記事では、シンボルが外すコードと設定方法を説明し、ビルドサイズの変化と、URP でも UI Toolkit を外す方法の効果を、実際にビルドしながら検証します。</p>
+<p>ビルドサイズは、次の環境で計測しました。</p>
+<ul>
+<li>Unity 6000.7.0f1、uGUI 2.7.0</li>
+<li>Built-in Render Pipeline と URP 17.7.0</li>
+<li>Android 向けの APK、IL2CPP、ARM64、Release ビルド、Strip Engine Code は有効</li>
+</ul>
+<p>Android の Mono は ARM64 に対応していないため、計測は IL2CPP に絞っています。
+以降のサイズは、1 KB を 1,000 B、1 MB を 1,000,000 B として丸めた値です。</p>
+<h2 id="disable_ugui_uitk_support-が外すコード"><code>DISABLE_UGUI_UITK_SUPPORT</code> が外すコード</h2>
+<p>uGUI の <code>EventSystem</code> は、UI Toolkit のパネルへ入力を渡す役割も持っています。
+uGUI 2.7.0 の <code>EventSystem.cs</code> を見ると、そのためのコードがシンボルで囲まれています。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        protected</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> virtual</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Update</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> !</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">DISABLE_UGUI_UITK_SUPPORT</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> &#x26;&#x26;</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> PACKAGE_UITOOLKIT</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            m_UIToolkitInterop</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">Update</span><span style="--shiki-light:#999999;--shiki-dark:#666666">();</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span></code></pre>
+<p><code>PACKAGE_UITOOLKIT</code> は、UI Toolkit のモジュール <code>com.unity.modules.uielements</code> がプロジェクトにある時に、uGUI のアセンブリ定義が付けるシンボルです。
+モジュールは既定で有効なので、何も設定しなければ連携コードはコンパイルされます。</p>
+<p>ビルド時のストリッピングでは、Unity のリンカーがコードの参照をたどって、残す型を決めます。
+uGUI のシーンには <code>EventSystem</code> を置くため、リンカーは <code>EventSystem</code> が参照する連携コードを、UI Toolkit の画面が 1 つも無くても使われているものとして扱います。
+その結果、連携コードが参照する UI Toolkit の型も残ります。
+<code>DISABLE_UGUI_UITK_SUPPORT</code> を定義すると、この参照がコンパイルの段階で無くなります。</p>
+<p>同じ条件で囲まれているのは、次のコードです。</p>
+<ul>
+<li><code>EventSystem</code> が持つ連携用のブリッジ <code>UIToolkitInteroperabilityBridge</code> と、その呼び出し</li>
+<li>UI Toolkit のパネルにイベントを渡す <code>PanelEventHandler</code></li>
+<li>パネルへのレイキャストを行う <code>PanelRaycaster</code> と <code>WorldDocumentRaycaster</code></li>
+<li><code>RaycastResult</code> の <code>panelComponent</code> と <code>element</code></li>
+<li><code>BaseInputModule.ConvertUIToolkitPointerId</code> の変換処理</li>
+</ul>
+<h2 id="設定方法">設定方法</h2>
+<p>Player Settings の Other Settings にある Scripting Define Symbols に、<code>DISABLE_UGUI_UITK_SUPPORT</code> を追加します。
+Scripting Define Symbols はプラットフォームごとの設定なので、サポートするプラットフォームのそれぞれに追加します。</p>
+<p>例えば Android に追加すると、<code>ProjectSettings/ProjectSettings.asset</code> には次のように保存されます。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#998418;--shiki-dark:#B8A965">  scriptingDefineSymbols</span><span style="--shiki-light:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="--shiki-light:#998418;--shiki-dark:#B8A965">    Android</span><span style="--shiki-light:#999999;--shiki-dark:#666666">:</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D"> DISABLE_UGUI_UITK_SUPPORT</span></span></code></pre>
+<h2 id="ビルドサイズの変化">ビルドサイズの変化</h2>
+<p>Canvas に Button と Scroll View を置き、入力に <code>StandaloneInputModule</code> を使うシーンをビルドしました。
+UI Toolkit モジュールに依存する既定の 3 モジュール（<code>vectorgraphics</code>、<code>localizationruntime</code>、<code>smartstrings</code>）は、あらかじめ <code>manifest.json</code> から外しています。</p>
+<p>比べるのは、ストリッピング後に残った UI Toolkit の DLL（<code>UnityEngine.UIElementsModule.dll</code>）と、APK に入っている <code>libil2cpp.so</code> を展開したサイズです。
+補足として、APK 全体のサイズの差も示します。
+IL2CPP は残った DLL を C++ に変換してコンパイルするため、UI Toolkit が残っているかどうかは <code>libil2cpp.so</code> に表れます。</p>
+<h3 id="built-in-render-pipeline">Built-in Render Pipeline</h3>
+<p>シンボルの有無だけを変えて、Managed Stripping Level ごとにビルドしました。
+まず、ストリッピング後に残った UI Toolkit の DLL のサイズです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Managed Stripping Level</th><th align="right">定義なし</th><th align="right">定義あり</th></tr></thead><tbody><tr><td>Minimal</td><td align="right">約 1.9 MB</td><td align="right">なし</td></tr><tr><td>Low</td><td align="right">約 1.9 MB</td><td align="right">なし</td></tr><tr><td>Medium</td><td align="right">約 23 KB</td><td align="right">なし</td></tr><tr><td>High</td><td align="right">約 19 KB</td><td align="right">なし</td></tr></tbody></table>
+<p>シンボルを定義すると、どの Stripping Level でも UI Toolkit の DLL が残りませんでした。</p>
+<p>次に、<code>libil2cpp.so</code> を展開したサイズです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Managed Stripping Level</th><th align="right">定義なし</th><th align="right">定義あり</th></tr></thead><tbody><tr><td>Minimal</td><td align="right">約 30.3 MB</td><td align="right">約 13.0 MB</td></tr><tr><td>Low</td><td align="right">約 30.2 MB</td><td align="right">約 12.9 MB</td></tr><tr><td>Medium</td><td align="right">約 12.3 MB</td><td align="right">約 12.2 MB</td></tr><tr><td>High</td><td align="right">約 11.0 MB</td><td align="right">約 10.9 MB</td></tr></tbody></table>
+<p>Minimal と Low では <code>libil2cpp.so</code> が約 17 MB 減り、APK 全体では約 4.9 MB 小さくなりました。
+IL2CPP ビルドの既定値は Minimal なので、Stripping Level を変えていないプロジェクトでは効果が大きく出ます。</p>
+<p>Medium と High では、定義しなくても UI Toolkit の大部分が外れるため、<code>libil2cpp.so</code> の差は約 75 KB、APK の差は約 30 KB でした。
+High で残った約 19 KB の DLL の中身は、<code>IPanel</code>、<code>IPointerEvent</code>、<code>PanelInputSettings</code> など、連携に使う型です。
+<code>VisualElement</code> や UI Toolkit の <code>Button</code> は含まれていません。</p>
+<p>これは、6000.5.0b1 と 6000.6.0a1 以降の uGUI で、参照する UI Toolkit の範囲が小さくなったためです。
+<a href="https://discussions.unity.com/t/ugui-and-ui-toolkit-in-player-builds-what-s-included-and-how-to-remove-it/1743121">Unity の投稿</a>では、Medium か High で残るのは約 32 KB と説明されています。
+一方、Unity 6.3 以前では High でもモジュールの多くが残るとされているため、6000.3.29f1 以降の 6.3 では High でも効果が見込めます。</p>
+<h3 id="urp">URP</h3>
+<p>URP では、シンボルを定義した場合に加えて、UI Toolkit のモジュールを無効にした場合も計測しました。
+無効にする手順は「<a href="#%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%81%AE%E7%84%A1%E5%8A%B9%E5%8C%96">モジュールの無効化</a>」で説明します。
+次の表は、<code>libil2cpp.so</code> を展開したサイズです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Managed Stripping Level</th><th align="right">定義なし</th><th align="right">定義あり</th><th align="right">モジュールを無効化</th></tr></thead><tbody><tr><td>Minimal</td><td align="right">約 47.8 MB</td><td align="right">約 47.8 MB</td><td align="right">約 30.9 MB</td></tr><tr><td>Low</td><td align="right">約 45.5 MB</td><td align="right">約 45.5 MB</td><td align="right">約 28.6 MB</td></tr><tr><td>Medium</td><td align="right">約 41.0 MB</td><td align="right">約 41.0 MB</td><td align="right">約 24.0 MB</td></tr><tr><td>High</td><td align="right">約 37.4 MB</td><td align="right">約 37.4 MB</td><td align="right">約 20.5 MB</td></tr></tbody></table>
+<p>シンボルを定義しても、どの Stripping Level でも <code>libil2cpp.so</code> は約 75 KB しか減らず、APK の差は約 30 KB でした。
+UI Toolkit の DLL も約 1.9 MB のまま残っています。
+Built-in Render Pipeline と違い、High に上げても外れません。</p>
+<p>モジュールを無効にすると UI Toolkit の DLL が無くなり、<code>libil2cpp.so</code> は約 17 MB 減りました。
+APK 全体では、どの Stripping Level でも約 4.8 MB 小さくなっています。</p>
+<h3 id="urp-で-ui-toolkit-が残る理由">URP で UI Toolkit が残る理由</h3>
+<p>シンボルを定義した Release ビルドの DLL を Mono.Cecil で調べると、UI Toolkit を呼び出しているメソッドは、URP の <code>DrawScreenSpaceUIPass.Setup</code> だけでした。
+<a href="https://github.com/Unity-Technologies/Graphics/blob/6000.7/staging/Packages/com.unity.render-pipelines.universal/Runtime/Passes/DrawScreenSpaceUIPass.cs"><code>DrawScreenSpaceUIPass.cs</code></a> では、次のように書かれています。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="csharp"><code><span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">        internal</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> void</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> Setup</span><span style="--shiki-light:#999999;--shiki-dark:#666666">(</span><span style="--shiki-light:#2E8F82;--shiki-dark:#5DA994">UniversalCameraData</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> cameraData</span><span style="--shiki-light:#999999;--shiki-dark:#666666">)</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        {</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">if</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665"> ENABLE_UIELEMENTS_MODULE</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            m_RequiresComposition</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> =</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> cameraData</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">rendersOverlayUI</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">                &#x26;&#x26;</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A"> UIElementsRuntimeUtility</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#59873A;--shiki-dark:#80A665">AnyOverlayPanelHasBackdropFilter</span><span style="--shiki-light:#999999;--shiki-dark:#666666">()</span></span>
+<span class="line"><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676">                &#x26;&#x26;</span><span style="--shiki-light:#AB5959;--shiki-dark:#CB7676"> !</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">cameraData</span><span style="--shiki-light:#999999;--shiki-dark:#666666">.</span><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">stackLastCameraOutputToHDR</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">else</span></span>
+<span class="line"><span style="--shiki-light:#B07D48;--shiki-dark:#BD976A">            m_RequiresComposition</span><span style="--shiki-light:#999999;--shiki-dark:#666666"> =</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375"> false</span><span style="--shiki-light:#999999;--shiki-dark:#666666">;</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">#</span><span style="--shiki-light:#1E754F;--shiki-dark:#4D9375">endif</span></span>
+<span class="line"><span style="--shiki-light:#999999;--shiki-dark:#666666">        }</span></span></code></pre>
+<p>UI Toolkit のパネルが背景フィルターを使っているかを調べる処理です。
+この呼び出しを囲む <code>ENABLE_UIELEMENTS_MODULE</code> は、UI Toolkit のモジュールが有効な時に、URP のアセンブリ定義が付けるシンボルです。
+<code>DISABLE_UGUI_UITK_SUPPORT</code> は関係しないため、uGUI 側の参照を外しても、URP からの参照で UI Toolkit が残ります。
+モジュールを無効にすると、このシンボルが付かなくなり、URP からの参照も外れます。</p>
+<h3 id="削減されたコードと残ったコード">削減されたコードと残ったコード</h3>
+<p>URP の High のビルドで、どのコードが減り、どのコードが残ったかも Mono.Cecil で調べました。
+何もしない場合と比べた結果を、コードの種類ごとにまとめます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>コードの種類</th><th>シンボルを定義</th><th>モジュールを無効化</th></tr></thead><tbody><tr><td>uGUI の連携コード</td><td>消えた</td><td>消えた</td></tr><tr><td>URP から UI Toolkit への参照</td><td>残った</td><td>消えた</td></tr><tr><td>UI Toolkit 本体</td><td>ほぼ残った</td><td>消えた</td></tr><tr><td>UI Toolkit と一緒に残っていたモジュール</td><td>残った</td><td>消えた</td></tr><tr><td>UI Toolkit だけが使っていた .NET の標準ライブラリのコード</td><td>残った</td><td>消えた</td></tr><tr><td>ストリッピング後の DLL の合計</td><td>約 30 KB 減</td><td>約 2.4 MB 減</td></tr></tbody></table>
+<p>シンボルの定義で消えたのは、ほぼ uGUI の連携コードだけです。
+UI Toolkit 本体まで消えたのは、モジュールを無効にした場合だけでした。</p>
+<h4 id="シンボルを定義した場合">シンボルを定義した場合</h4>
+<p><code>UnityEngine.UI.dll</code> から消えた主な型は、次のとおりです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>型</th><th align="right">メソッド数</th><th align="right">IL のサイズ</th></tr></thead><tbody><tr><td><code>PanelEventHandler</code>（内部の <code>PointerEvent</code> を含む）</td><td align="right">92</td><td align="right">約 3.4 KB</td></tr><tr><td><code>UIToolkitInteroperabilityBridge</code></td><td align="right">26</td><td align="right">約 1.8 KB</td></tr><tr><td><code>WorldDocumentRaycaster</code></td><td align="right">6</td><td align="right">約 0.5 KB</td></tr><tr><td><code>PanelRaycaster</code></td><td align="right">11</td><td align="right">約 0.5 KB</td></tr></tbody></table>
+<p>どれも uGUI と UI Toolkit をつなぐ型で、<code>UnityEngine.UI.dll</code> のファイルサイズは約 18 KB 減りました。
+シンボル自体は URP でも働いています。
+一方、UI Toolkit 本体の <code>UnityEngine.UIElementsModule.dll</code> から消えた型は <code>PanelInputSettings</code> など 9 個だけで、約 1,700 個の型が残りました。
+残った型には、<code>VisualElement</code> や <code>ScrollView</code> などの UI 要素のほか、描画、スタイルシート、レイアウトの処理が含まれます。
+IL のサイズで見ると、UI Toolkit 本体の 99% 以上が残っています。</p>
+<h4 id="モジュールを無効にした場合">モジュールを無効にした場合</h4>
+<p>ストリッピング後の DLL は、合計で約 2.4 MB 減りました。
+主な内訳は次のとおりです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>減ったコード</th><th align="right">減ったサイズ</th></tr></thead><tbody><tr><td>UI Toolkit 本体（<code>UnityEngine.UIElementsModule.dll</code>）</td><td align="right">約 1.9 MB</td></tr><tr><td>.NET の標準ライブラリ（<code>System.dll</code>、<code>mscorlib.dll</code>）の一部</td><td align="right">約 0.24 MB</td></tr><tr><td>一緒に残っていたモジュール（<code>PropertiesModule</code>、<code>InputForUIModule</code>、<code>AccessibilityModule</code>、<code>HierarchyCoreModule</code>）</td><td align="right">約 0.18 MB</td></tr><tr><td>そのほかの Unity の DLL（<code>TextCoreTextEngineModule</code>、<code>CoreModule</code> など）の一部</td><td align="right">約 0.15 MB</td></tr></tbody></table>
+<p>シンボルの定義では残っていた UI 要素、描画、スタイルシート、レイアウトの処理が、DLL ごと消えました。
+今回のシーンでは、UI Toolkit と一緒に残っていたモジュールと、標準ライブラリの一部のコードも外れました。
+標準ライブラリもストリッピングの対象で、使われているコードだけが残ります。
+例えば正規表現は、主に UI Toolkit がスタイルシートの解析などに使っていたため、UI Toolkit が消えると一緒に外れます。</p>
+<h2 id="使えなくなる機能">使えなくなる機能</h2>
+<p>シンボルを定義すると、uGUI と UI Toolkit は互いを認識しなくなります。
+<a href="https://discussions.unity.com/t/ugui-and-ui-toolkit-in-player-builds-what-s-included-and-how-to-remove-it/1743121">Unity の投稿</a>では、Canvas とパネルの間で選択状態が共有されず、互いのポインターイベントも遮らなくなると説明されています。
+両方を同じ画面で使うプロジェクトでは、定義しないほうがよいでしょう。</p>
+<p><code>PanelEventHandler</code>、<code>PanelRaycaster</code>、<code>WorldDocumentRaycaster</code> を参照するスクリプトは、コンパイルエラーになります。
+<code>RaycastResult</code> の <code>panelComponent</code> と <code>element</code> を参照している場合も同じです。</p>
+<p>一方、<code>BaseInputModule.ConvertUIToolkitPointerId</code> はメソッドが残り、常に <code>-1</code> を返すようになります。
+コンパイルエラーでは気づけないため、独自の入力モジュールから呼んでいる場合は確認が必要です。</p>
+<h2 id="モジュールの無効化">モジュールの無効化</h2>
+<p>URP のプロジェクトから UI Toolkit を外すには、UI Toolkit のモジュールを無効にします。
+Package Manager の Built-in で UI Toolkit を選んで無効にするか、<code>Packages/manifest.json</code> から次の行を削除します。</p>
+<pre class="astro-code astro-code-themes vitesse-light vitesse-dark" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">com.unity.modules.uielements</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE">: </span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#B56959;--shiki-dark:#C98A7D">1.0.0</span><span style="--shiki-light:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="--shiki-light:#393A34;--shiki-dark:#DBD7CAEE">,</span></span></code></pre>
+<p>無効にすると <code>PACKAGE_UITOOLKIT</code> と <code>ENABLE_UIELEMENTS_MODULE</code> がどちらも定義されなくなり、uGUI と URP の参照が両方とも外れます。
+そのため、<code>DISABLE_UGUI_UITK_SUPPORT</code> を定義する必要はありません。
+ただし、無効化はプロジェクト全体に効くため、シンボルのようにプラットフォームごとには切り替えられません。
+「<a href="#%E4%BD%BF%E3%81%88%E3%81%AA%E3%81%8F%E3%81%AA%E3%82%8B%E6%A9%9F%E8%83%BD">使えなくなる機能</a>」で挙げたコンパイルエラーや <code>-1</code> を返す変化は、モジュールを無効にした場合にも起こります。
+加えて、ランタイムの UI Toolkit 自体が使えなくなります。</p>
+<p>また、UI Toolkit モジュールに依存するパッケージやモジュールが 1 つでも残っていると、無効にしても有効に戻ると、<a href="https://discussions.unity.com/t/ugui-and-ui-toolkit-in-player-builds-what-s-included-and-how-to-remove-it/1743121">Unity の投稿</a>で説明されています。
+先に、次のものを使っていないかを確かめて、使っていなければ <code>manifest.json</code> から外します。</p>
+<ul>
+<li>既定で入っている 3 モジュール（<code>vectorgraphics</code>、<code>localizationruntime</code>、<code>smartstrings</code>）</li>
+<li>Input System（<code>com.unity.inputsystem</code>）</li>
+</ul>
+<p>Input System を使っているプロジェクトでは、モジュールを無効にできません。
+URP のテンプレートから作ったプロジェクトには、Input System が最初から入っていることがあるので注意してください。</p>
+<p>無効にした後は、<code>Packages/packages-lock.json</code> に <code>com.unity.modules.uielements</code> が残っていないことを確認します。
+URP 17.7.0 とその依存パッケージは、このモジュールに依存していませんでした。</p>
+<h2 id="使いどころ">使いどころ</h2>
+<p>ランタイムで UI Toolkit を使わず、「<a href="#%E4%BD%BF%E3%81%88%E3%81%AA%E3%81%8F%E3%81%AA%E3%82%8B%E6%A9%9F%E8%83%BD">使えなくなる機能</a>」にも頼っていないなら、レンダーパイプラインに合わせて方法を選びます。
+UI Toolkit をビルドから外すには、どちらの方法でも、自分のスクリプトやパッケージが UI Toolkit を参照していないことが前提です。</p>
+<p>ここでまとめるのは、Unity 6000.7.0f1、uGUI 2.7.0、URP 17.7.0 で調べた結果です。
+今回の Release ビルドで URP に残った参照は 1 か所だけなので、今後のバージョンで改善され、URP でもシンボルの定義だけで外せるようになる可能性があります。
+ほかのバージョンを使う場合は、ストリッピング後に <code>UnityEngine.UIElementsModule.dll</code> が残っているかを確かめてから選んでください。
+Android の IL2CPP ビルドなら、ストリッピング後の DLL は <code>Library/Bee/artifacts/Android/ManagedStripped/arm64/</code> にあります。</p>
+<p>現状の URP では、モジュールの無効化を選びます。
+今回のシーンでは、シンボルの定義で減ったのは APK で約 30 KB でしたが、モジュールを無効にすると約 4.8 MB 減りました。
+Input System などに依存していてモジュールを無効にできない場合は、シンボルを定義しても URP からの参照が残るため、サイズはほとんど変わりません。</p>
+<p>Built-in Render Pipeline では、<code>DISABLE_UGUI_UITK_SUPPORT</code> を定義するだけで UI Toolkit を外せます。
+Input System を入れたプロジェクトでは約 10 KB の DLL が残りますが、Low で APK が約 4.8 MB 小さくなり、効果はほとんど変わりませんでした。
+特に効果が大きいのは、Managed Stripping Level が Minimal か Low のプロジェクトです。</p>
+<p>Built-in Render Pipeline で Stripping Level を Medium 以上に上げられるなら、シンボルを定義しなくても UI Toolkit の大部分が外れ、使われていないほかのコードも減ります。
+今回のシーンでは、Minimal から Medium へ上げるだけで、APK が約 5.1 MB 小さくなりました。
+Low は <a href="https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/script-compilation/managed-code-stripping/configure">Unity のマニュアル</a>で将来の廃止が予告されており、Minimal か Medium を使うよう案内されています。
+Stripping Level を上げると、リフレクションだけで使うコードが削られることがあるため、必要なコードは <code>link.xml</code> や <code>[Preserve]</code> 属性で残します。</p> </article> <hr class="my-8 border-dashed">  <ul class="my-4 flex flex-wrap items-center gap-1"> <li class="inline"> <a data-astro-transition-scope="astro-bztu2lml-3" href="/tags/unity" class="rounded bg-accent/10 px-2 py-1 text-foreground/80 hover:bg-accent/20 hover:text-accent"> Unity </a> </li> </ul> <div class="flex items-center gap-1 flex-col md:items-start"> <span class="italic">Share this post on:</span> <div class="flex items-center"> <a href="https://x.com/intent/post?url=https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html&amp;text=DISABLE_UGUI_UITK_SUPPORT%EF%BC%9AuGUI%20%E3%81%A0%E3%81%91%E3%81%AE%E3%83%97%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E3%81%8B%E3%82%89%20UI%20Toolkit%20%E3%82%92%E5%A4%96%E3%81%99" class="group inline-block hover:text-accent p-1" title="Share this post on X">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Share this post on X</span>  </a><a href="https://b.hatena.ne.jp/entry/https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html" class="group inline-block hover:text-accent p-1" title="Share this post on Hatena Bookmark">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Hatena Bookmark</title><path d="M20.47 0C22.42 0 24 1.58 24 3.53v16.94c0 1.95-1.58 3.53-3.53 3.53H3.53C1.58 24 0 22.42 0 20.47V3.53C0 1.58 1.58 0 3.53 0h16.94zm-3.705 14.47c-.78 0-1.41.63-1.41 1.41s.63 1.414 1.41 1.414 1.41-.645 1.41-1.425-.63-1.41-1.41-1.41zM8.61 17.247c1.2 0 2.056-.042 2.58-.12.526-.084.976-.222 1.32-.412.45-.232.78-.564 1.02-.99s.36-.915.36-1.48c0-.78-.21-1.403-.63-1.87-.42-.48-.99-.734-1.74-.794.66-.18 1.156-.45 1.456-.81.315-.344.465-.824.465-1.424 0-.48-.103-.885-.3-1.26-.21-.36-.493-.645-.883-.87-.345-.195-.735-.315-1.215-.405-.464-.074-1.29-.12-2.474-.12H5.654v10.486H8.61zm.736-4.185c.705 0 1.185.088 1.44.262.27.18.39.495.39.93 0 .405-.135.69-.42.855-.27.18-.765.254-1.44.254H8.31v-2.297h1.05zm8.656.706v-7.06h-2.46v7.06H18zM8.925 9.08c.71 0 1.185.08 1.432.24.245.16.367.435.367.83 0 .38-.13.646-.39.804-.265.154-.747.232-1.452.232h-.57V9.08h.615z" /></svg> <span class="sr-only">Share this post on Hatena Bookmark</span>  </a><a href="https://www.facebook.com/sharer.php?u=https://blog.yucchiy.com/2026/12/disable-ugui-uitk-support.html" class="group inline-block hover:text-accent p-1" title="Share this post on Facebook">  <svg role="img" viewBox="0 0 24 24" class="fill-current opacity-70 hover:opacity-100 size-6"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg> <span class="sr-only">Share this post on Facebook</span>  </a> </div> </div> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg>
+Back To Top
+</span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+    const footer = document.querySelector("footer");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+
+      // Adjust button position when footer is visible (mobile only)
+      if (footer && window.innerWidth < 768) {
+        const footerRect = footer.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+
+        if (footerRect.top < viewportHeight) {
+          const offset = viewportHeight - footerRect.top + 16;
+          btnContainer.style.bottom = `${offset}px`;
+        } else {
+          btnContainer.style.bottom = "";
+        }
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <hr class="my-6 border-dashed"> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/2026/12/unity-worktree-cow" class="group flex w-full justify-end gap-2 text-end sm:col-start-2"> <div> <span class="text-sm text-foreground/70">Next Post</span> <div class="mt-1 text-base leading-snug font-medium text-heading group-hover:text-accent"> unity-worktree-cow による AI エージェント向け Unity 作業コピーの複製：インポート時間とディスク使用量の削減 </div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 inline-block size-5 flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full mt-auto"> <div class="mx-auto max-w-app px-0"> <hr class="border-border" aria-hidden="true"> </div> <div class="flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4"> <div class="flex-wrap justify-center gap-1 flex"> <a href="https://github.com/yucchiy" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on GitHub">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg> <span class="sr-only">Yucchiy&#39;s Note on GitHub</span>  </a><a href="https://x.com/yucchiy_" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on X">  <svg role="img" viewBox="0 0 24 24" class="inline-block size-6 scale-125 fill-current opacity-90 sm:scale-110"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on X</span>  </a><a href="https://www.linkedin.com/in/yucchiy/" class="group inline-block hover:text-accent p-2 hover:rotate-6 sm:p-1" title="Yucchiy's Note on LinkedIn">  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> <span class="sr-only">Yucchiy&#39;s Note on LinkedIn</span>  </a> </div> <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row"> <span>Copyright &#169; 2026 Yucchiy&#39;s Note</span> <span class="hidden sm:inline">&nbsp;|&nbsp;</span> <span>All rights reserved.</span> </div> </div> </footer>  </body> </html> <!-- GLightbox CSS --> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    const headings = Array.from(
+      document.querySelectorAll("h2, h3, h4, h5, h6")
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const copyButtonLabel = "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = "Copied";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Initialize GLightbox for image zoom functionality */
+  function initializeLightbox() {
+    const images = document.querySelectorAll(".app-prose img");
+
+    images.forEach(img => {
+      // data属性を設定してライトボックス対象として識別（個別表示）
+      img.setAttribute("data-glightbox", "");
+
+      // alt属性があればタイトルとして表示
+      if (img.alt) {
+        img.setAttribute("title", img.alt);
+      }
+    });
+
+    // GLightboxインスタンス作成
+    GLightbox({
+      selector: "[data-glightbox]",
+      descPosition: "bottom",
+      touchNavigation: true, // ピンチズームを有効化するためtrueに設定（個別表示のため実質スワイプ切り替えなし）
+      keyboardNavigation: false, // 矢印キー切り替えなし
+      closeOnOutsideClick: true,
+      openEffect: "zoom",
+      closeEffect: "zoom",
+      zoomable: true, // ピンチインアウトによるズームを有効化
+      draggable: true, // ドラッグによる移動を有効化
+    });
+  }
+  initializeLightbox();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () => {
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+
+    // GLightbox を再初期化
+    initializeLightbox();
+  });
+</script>
