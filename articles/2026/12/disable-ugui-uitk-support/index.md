@@ -1,5 +1,5 @@
 ---
-title: "DISABLE_UGUI_UITK_SUPPORT：uGUI だけのプレイヤーから UI Toolkit を外す"
+title: "DISABLE_UGUI_UITK_SUPPORT で uGUI から UI Toolkit の参照を外す"
 description: "uGUI から UI Toolkit との連携コードを外すシンボル DISABLE_UGUI_UITK_SUPPORT を紹介します。外れるコードと設定方法、Built-in Render Pipeline と URP で測ったビルドサイズの変化、使えなくなる機能、モジュールを無効化する方法をまとめます。"
 pubDatetime: 2026-12-31T13:56:00+09:00
 tags:
