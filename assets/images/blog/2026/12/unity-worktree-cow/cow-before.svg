@@ -86,4 +86,24 @@
 .desk-svg-figure .label { font-size: 12px; fill: var(--svg-figure-tone); }
 .desk-svg-figure .claim { fill: color-mix(in srgb, var(--amber) 9%, var(--surface)); stroke: color-mix(in srgb, var(--amber) 60%, transparent); stroke-width: 1.5; stroke-dasharray: 5 4; rx: 9px; }
 .desk-svg-figure .claim-text { font-size: 14px; font-weight: 700; fill: var(--amber); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1f1f;
+    --surface: color-mix(in srgb, white 7%, var(--bg));
+    --surface-soft: color-mix(in srgb, white 3%, var(--bg));
+    --surface-subtle: color-mix(in srgb, white 2%, var(--bg));
+    --surface-strong: color-mix(in srgb, white 10%, var(--bg));
+    --text: #e6e9ec;
+    --muted: #a0a8af;
+    --line: color-mix(in srgb, white 12%, var(--bg));
+    --line-strong: color-mix(in srgb, white 22%, var(--bg));
+    --accent: #56c5d0;
+    --blue: #82aae0;
+    --green: #6cc2a0;
+    --amber: #d9ab5a;
+    --red: #e08585;
+    --violet: #ab97dd;
+  }
+}
 </style><defs><marker id="desk-svg-arrow-992652f8-b8d7-4c0c-8577-7c05c1e51f21" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)"/></marker></defs><title>通常の git worktree で作業コピーを作った場合</title><desc>通常の git worktree では、作業コピーごとに全アセットをインポートし直し、Library のブロックも作業コピーの数だけ増える。</desc><rect class="group" x="16" y="160" width="824" height="112"></rect><text class="group-title" x="32" y="184">ディスク上のブロック</text><path class="edge" d="M208,72 V200" marker-end="url(#desk-svg-arrow-992652f8-b8d7-4c0c-8577-7c05c1e51f21)"></path><path class="edge" d="M428,72 V200" marker-end="url(#desk-svg-arrow-992652f8-b8d7-4c0c-8577-7c05c1e51f21)"></path><path class="edge" d="M648,72 V200" marker-end="url(#desk-svg-arrow-992652f8-b8d7-4c0c-8577-7c05c1e51f21)"></path><rect class="node" x="32" y="16" width="248" height="56"></rect><text class="title" x="156" y="40">agent/spawner</text><text class="sub" x="156" y="58">TargetSpawner.cs を追加</text><rect class="node" x="304" y="16" width="248" height="56"></rect><text class="title" x="428" y="40">main</text><text class="sub" x="428" y="58">元のリポジトリ</text><rect class="node" x="576" y="16" width="248" height="56"></rect><text class="title" x="700" y="40">agent/combo</text><text class="sub" x="700" y="58">ComboRule.cs を追加</text><rect class="node tone-bad" x="32" y="200" width="248" height="56"></rect><text class="title tone-bad" x="156" y="224">専有 約 1.4 GiB</text><text class="sub" x="156" y="242">全アセットを再インポート</text><rect class="node" x="304" y="200" width="248" height="56"></rect><text class="title" x="428" y="224">main の Library</text><text class="sub" x="428" y="242">インポート済み</text><rect class="node tone-bad" x="576" y="200" width="248" height="56"></rect><text class="title tone-bad" x="700" y="224">専有 約 1.4 GiB</text><text class="sub" x="700" y="242">全アセットを再インポート</text><rect class="claim" x="16" y="296" width="824" height="40"></rect><text class="claim-text" x="428" y="321">作業コピーごとに全アセットをインポートし直し、Library も作業コピーの数だけ増える</text></svg>
