@@ -89,7 +89,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1f1f1f;
+    --bg: #161616;
     --surface: color-mix(in srgb, white 7%, var(--bg));
     --surface-soft: color-mix(in srgb, white 3%, var(--bg));
     --surface-subtle: color-mix(in srgb, white 2%, var(--bg));
