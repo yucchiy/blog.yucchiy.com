@@ -20,6 +20,7 @@ blog.yucchiy.com/
 ├── scripts/                         # ビルド・セットアップスクリプト
 │   ├── setup-local.sh               # ローカル開発環境セットアップ
 │   ├── setup-ci.sh                  # CI環境セットアップ
+│   ├── add-dark-theme-to-figures.js # 図に暗い配色を追加
 │   └── migrate-frontmatter.js       # frontmatter移行スクリプト
 ├── .github/workflows/               # GitHub Actionsワークフロー
 │   └── deployment.yml               # デプロイ設定
@@ -123,6 +124,11 @@ mainブランチへのpushで自動的にGitHub Pagesへデプロイされます
 3. frontmatterを記述
 4. 記事を執筆
 5. コミット & push
+
+### 図（SVG）
+
+図の SVG は、記事のディレクトリに置いて `![図の説明](figure.svg)` のように参照します。
+明るい配色で書き出してください。暗い配色は、ビルドの準備時に`scripts/add-dark-theme-to-figures.js`がコピー先の SVG へ追加します。
 
 ### frontmatter
 

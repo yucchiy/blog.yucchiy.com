@@ -35,4 +35,8 @@ if [ -d "../articles/project" ]; then
     cp -r ../articles/project/* public/assets/images/projects/
 fi
 
+# SVG の図をダークテーマに対応させる
+echo "Adding dark theme to figures..."
+node ../scripts/add-dark-theme-to-figures.js src/styles/global.css src/data public/assets/images
+
 echo "✓ CI build environment setup complete!"
